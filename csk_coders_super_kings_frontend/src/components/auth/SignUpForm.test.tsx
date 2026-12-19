@@ -18,7 +18,7 @@ const box = (n: number) => screen.getByRole('textbox', { name: `Digit ${n} of 6`
 /** Fill step 1 and go to step 2. */
 async function fillAccount(user: ReturnType<typeof userEvent.setup>, email = 'rekha@acme.in') {
   await user.type(screen.getByLabelText('Your full name'), 'Rekha Arora');
-  await user.type(screen.getByLabelText('Work email'), email);
+  await user.type(screen.getByLabelText('Email address'), email);
   await user.click(continueButton());
   await screen.findByRole('heading', { name: 'Add your company' });
 }
@@ -43,10 +43,10 @@ describe('Sign up', () => {
     expect(screen.getByText('Free during your pilot · No card needed')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Sign up with Google' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Sign up with Microsoft' })).toBeInTheDocument();
-    expect(screen.getByText('or use your work email')).toBeInTheDocument();
+    expect(screen.getByText('or use your email')).toBeInTheDocument();
     expect(screen.getByLabelText('Your full name')).toHaveAttribute('placeholder', 'Retcha Arora');
     expect(
-      screen.getByText('Use your company email so teammates can find your company.'),
+      screen.getByText('Company or personal emails (including Gmail) are both supported.'),
     ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login');
   });
@@ -55,7 +55,7 @@ describe('Sign up', () => {
     const { user } = await openSignUp();
     await user.click(continueButton());
     expect(await screen.findByText('Enter your full name')).toBeInTheDocument();
-    expect(screen.getByText('Enter your work email')).toBeInTheDocument();
+    expect(screen.getByText('Enter your email address')).toBeInTheDocument();
     expect(screen.getByLabelText('Your full name')).toHaveFocus();
     expect(screen.queryByText('Step 2 of 2')).not.toBeInTheDocument();
 
@@ -67,9 +67,9 @@ describe('Sign up', () => {
   it('warns about a personal email, but still lets you continue', async () => {
     const { user } = await openSignUp();
     await user.type(screen.getByLabelText('Your full name'), 'Rekha Arora');
-    await user.type(screen.getByLabelText('Work email'), 'rekha@gmail.com');
+    await user.type(screen.getByLabelText('Email address'), 'rekha@gmail.com');
     expect(
-      screen.getByText('Use your work email so teammates can find your company.'),
+      screen.getByText('Personal emails like Gmail are supported. You can invite teammates later.'),
     ).toBeInTheDocument();
     await user.click(continueButton());
     expect(await screen.findByText('Step 2 of 2')).toBeInTheDocument();
@@ -122,7 +122,7 @@ describe('Sign up', () => {
     await user.click(screen.getByRole('button', { name: 'Back' }));
     expect(await screen.findByText('Step 1 of 2')).toBeInTheDocument();
     expect(screen.getByLabelText('Your full name')).toHaveValue('Rekha Arora');
-    expect(screen.getByLabelText('Work email')).toHaveValue('rekha@acme.in');
+    expect(screen.getByLabelText('Email address')).toHaveValue('rekha@acme.in');
 
     await user.click(continueButton());
     await screen.findByText('Step 2 of 2');
@@ -154,13 +154,13 @@ describe('Sign up', () => {
     await user.click(setUpButton());
 
     expect(await screen.findByText(/You already have an account\./)).toBeInTheDocument();
-    expect(screen.getByLabelText('Work email')).toHaveFocus();
-    expect(screen.getByLabelText('Work email')).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByLabelText('Email address')).toHaveFocus();
+    expect(screen.getByLabelText('Email address')).toHaveAttribute('aria-invalid', 'true');
 
     await user.click(screen.getByRole('link', { name: 'Sign in instead?' }));
     await screen.findByRole('heading', { name: 'Welcome back' });
     expect(router.state.location.pathname).toBe('/login');
-    expect(screen.getByLabelText('Work email')).toHaveValue('dev@consultant.app');
+    expect(screen.getByLabelText('Email address')).toHaveValue('dev@consultant.app');
   });
 
   it('email code: wrong code clears and refocuses; right code lands on /onboarding as OWNER', async () => {
@@ -200,7 +200,7 @@ describe('Sign up', () => {
 
     await user.click(screen.getByRole('button', { name: 'Use a different email' }));
     expect(await screen.findByText('Step 1 of 2')).toBeInTheDocument();
-    expect(screen.getByLabelText('Work email')).toHaveFocus();
-    expect(screen.getByLabelText('Work email')).toHaveValue('rekha@acme.in');
+    expect(screen.getByLabelText('Email address')).toHaveFocus();
+    expect(screen.getByLabelText('Email address')).toHaveValue('rekha@acme.in');
   });
 });

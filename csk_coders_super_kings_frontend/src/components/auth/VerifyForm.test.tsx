@@ -13,7 +13,7 @@ async function reachVerify(startPath = '/login') {
   const user = userEvent.setup();
   const view = renderRoute(startPath);
   await screen.findByRole('heading', { name: 'Welcome back' });
-  await user.type(screen.getByLabelText('Work email'), '2fa@consultant.app');
+  await user.type(screen.getByLabelText('Email address'), '2fa@consultant.app');
   await user.type(screen.getByLabelText('Password'), 'pw{Enter}');
   await screen.findByRole('heading', { name: 'Quick security check' });
   return { user, ...view };
@@ -150,7 +150,7 @@ describe('2-step check', () => {
     const user = userEvent.setup();
     const { router } = renderRoute('/login');
     await screen.findByRole('heading', { name: 'Welcome back' });
-    await user.type(screen.getByLabelText('Work email'), '2fa@consultant.app');
+    await user.type(screen.getByLabelText('Email address'), '2fa@consultant.app');
     await user.type(screen.getByLabelText('Password'), 'pw{Enter}');
     await screen.findByRole('heading', { name: /^Good (morning|afternoon|evening)/ });
     expect(router.state.location.pathname).toBe('/m/acme/overview');

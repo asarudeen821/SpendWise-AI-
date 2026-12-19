@@ -41,7 +41,7 @@ describe('signUpSchema', () => {
   it('explains every missing field in plain words', () => {
     expect(messages(signUpDefaults)).toEqual([
       'Enter your full name',
-      'Enter your work email',
+      'Enter your email address',
       'Enter your company name',
       'Create a password',
       'Please agree to the terms to continue',
@@ -59,6 +59,6 @@ describe('signUpSchema', () => {
   });
 
   it('rejects a bad email', () => {
-    expect(messages({ ...valid, email: 'rekha@' })).toEqual(['Enter a valid work email']);
+    expect(messages({ ...valid, email: 'rekha@' })).toEqual(['Enter a valid email address']);
   });
 });

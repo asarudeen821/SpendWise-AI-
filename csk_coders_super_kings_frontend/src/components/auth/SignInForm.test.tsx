@@ -11,7 +11,7 @@ async function openSignIn(path = '/login') {
   return { user, ...view };
 }
 
-const emailField = () => screen.getByLabelText('Work email');
+const emailField = () => screen.getByLabelText('Email address');
 const passwordField = () => screen.getByLabelText('Password');
 
 describe('Sign in page', () => {
@@ -39,7 +39,7 @@ describe('Sign in page', () => {
     await user.type(emailField(), 'not-an-email');
     await user.click(screen.getByRole('button', { name: 'Sign in' }));
 
-    expect(await screen.findByText('Enter a valid work email')).toBeInTheDocument();
+    expect(await screen.findByText('Enter a valid email address')).toBeInTheDocument();
     expect(screen.getByText('Enter your password')).toBeInTheDocument();
     expect(emailField()).toHaveAttribute('aria-invalid', 'true');
   });
@@ -121,6 +121,6 @@ describe('Sign in page', () => {
       'aria-pressed',
       'true',
     );
-    expect(screen.queryByText('Enter a valid work email')).not.toBeInTheDocument();
+    expect(screen.queryByText('Enter a valid email address')).not.toBeInTheDocument();
   });
 });
