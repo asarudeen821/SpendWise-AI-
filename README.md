@@ -4,8 +4,33 @@ Full-stack **MERN** SaaS spend management platform (MongoDB + Mongoose, Express 
 
 ## Project Structure
 
-- `csk_coders_super_kings_frontend/` — React 18 + Vite 8 + TypeScript + Tailwind CSS frontend
-- `csk_coders_super_kings_backend/` — Express 5 + TypeScript + Mongoose (MongoDB) backend API
+```text
+SpendWise-AI-/
+├── .github/workflows/ci.yml              # GitHub Actions CI (frontend + backend)
+├── .gitignore                            # Root monorepo ignore rules
+├── package.json                          # Monorepo convenience scripts
+├── README.md
+├── csk_coders_super_kings_frontend/      # React 18 + Vite 8 + TypeScript + Tailwind SPA
+│   ├── index.html
+│   ├── package.json
+│   ├── vercel.json                       # Vercel Vite + SPA rewrite config
+│   ├── vite.config.ts
+│   ├── public/
+│   ├── scripts/
+│   └── src/
+└── csk_coders_super_kings_backend/       # Express 5 + TypeScript + Mongoose (MongoDB) API
+    ├── api/index.ts                      # Vercel serverless entrypoint
+    ├── content/                          # Help center markdown content
+    ├── docs/                             # API & encryption docs
+    ├── Dockerfile                        # Multi-stage production container
+    ├── ecosystem.config.js               # PM2 config for VPS hosting
+    ├── package.json
+    ├── server.ts                         # Standalone Node server entrypoint
+    ├── tsconfig.json
+    ├── tsconfig.build.json
+    ├── vercel.json                       # Vercel serverless rewrite config
+    └── src/
+```
 
 ## Deploy on Vercel
 
@@ -15,7 +40,7 @@ Import this GitHub repository into **two** Vercel projects:
 - **Root Directory**: `csk_coders_super_kings_backend`
 - **Environment Variables**:
   - `NODE_ENV=production`
-  - `MONGODB_URI=mongodb+srv://...` (MongoDB Atlas connection string)
+  - `MONGODB_URI=mongodb+srv://...` (MongoDB Atlas connection string — allow `0.0.0.0/0` in Atlas Network Access)
   - `JWT_SECRET=<random 32+ chars>`
   - `TOKEN_ENC_KEY=<64 hex chars>`
   - `WEB_ORIGIN=https://<your-frontend-project>.vercel.app` (supports comma-separated origins; trailing slashes are ignored)
@@ -42,15 +67,22 @@ Import this GitHub repository into **two** Vercel projects:
 ## Local Development
 
 ```bash
-# Backend (requires local MongoDB on 127.0.0.1:27017)
-cd csk_coders_super_kings_backend
-npm install
+# Install dependencies
+npm --prefix csk_coders_super_kings_backend install
+npm --prefix csk_coders_super_kings_frontend install
+
+# Prepare local MongoDB (127.0.0.1:27017)
 npm run db:indexes
 npm run db:seed:reset
-npm run dev
 
-# Frontend
-cd csk_coders_super_kings_frontend
-npm install
-npm run dev
+# Run backend & frontend (in separate terminals)
+npm run dev:backend
+npm run dev:frontend
+
+# Typecheck & build both
+npm run typecheck
+npm run build
 ```
+
+## Authentication
+Both **company emails** and **personal emails** (such as Gmail, Outlook, Yahoo) are supported for sign-up, login, verification, password reset, and Google/Microsoft OAuth.

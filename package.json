@@ -1,0 +1,20 @@
+{
+  "name": "spendwise-ai",
+  "private": true,
+  "version": "1.0.0",
+  "description": "SpendWise AI — MERN SaaS spend management monorepo",
+  "scripts": {
+    "dev:frontend": "npm --prefix csk_coders_super_kings_frontend run dev",
+    "dev:backend": "npm --prefix csk_coders_super_kings_backend run dev",
+    "build:frontend": "npm --prefix csk_coders_super_kings_frontend run build",
+    "build:backend": "npm --prefix csk_coders_super_kings_backend run build",
+    "build": "npm run build:backend && npm run build:frontend",
+    "typecheck:frontend": "npm --prefix csk_coders_super_kings_frontend run typecheck",
+    "typecheck:backend": "npm --prefix csk_coders_super_kings_backend run typecheck",
+    "typecheck": "npm run typecheck:backend && npm run typecheck:frontend",
+    "test:frontend": "npm --prefix csk_coders_super_kings_frontend run test:run",
+    "test:backend": "npm --prefix csk_coders_super_kings_backend test",
+    "db:indexes": "npm --prefix csk_coders_super_kings_backend run db:indexes",
+    "db:seed:reset": "npm --prefix csk_coders_super_kings_backend run db:seed:reset"
+  }
+}
