@@ -1,0 +1,1271 @@
+@import 'tailwindcss';
+
+/*
+ * SpendWise design tokens. shadcn/ui components read these variables,
+ * so changing a colour here re-themes every button, input and card.
+ */
+/*
+ * "Rose Slate" theme tokens (colour only). The app's own tokens below read from these, so
+ * one change here re-colours every page. No dark-mode block: the app has no dark mode, and a
+ * half-applied one would darken borders and text on light pages for dark-OS users.
+ */
+:root {
+  /* Brand (mauve / burgundy): buttons, active chips, links, focus */
+  --brand-700: #5a3a3a;
+  --brand-600: #6e4848; /* 7.8:1 with white */
+  --brand-500: #8c5f4f; /* terracotta, 5.4:1 with white */
+  --brand-100: #f4eeed;
+  --brand-50: #faf6f5;
+
+  /* Sidebar gradient: top rose -> middle slate -> bottom terracotta */
+  --sb-top: #725050;
+  --sb-upper: #5a484b;
+  --sb-mid: #2e2c34;
+  --sb-low: #3b2f34;
+  --sb-bottom: #8c5f4f;
+  --sb-gradient: linear-gradient(
+    180deg,
+    var(--sb-top) 0%,
+    var(--sb-upper) 18%,
+    var(--sb-mid) 45%,
+    var(--sb-low) 70%,
+    var(--sb-bottom) 100%
+  );
+  --sb-active: rgba(255, 255, 255, 0.14);
+  --sb-text: #ffffff;
+  /* 0.72 rather than 0.62: at 0.62 the small "MAIN" heading and role line are 3.9:1 on the
+     rose top of the gradient; 0.72 gives 4.6:1 (WCAG AA) */
+  --sb-muted: rgba(255, 255, 255, 0.72);
+  --sb-chip-bg: rgba(255, 255, 255, 0.62);
+  --sb-chip-fg: #2e2c34;
+
+  /* Surfaces and text */
+  --bg: #faf6f5;
+  --bg-grad: linear-gradient(180deg, #fefcfc 0%, #f4eeed 100%);
+  --surface: #ffffff;
+  --text: #1f1a1b; /* 16:1 on bg */
+  --text-muted: #6b5f60; /* 5.7:1 on bg, 6.1:1 on white */
+  --ink-dark: #20212b;
+
+  /* Status */
+  --info: #6e4848;
+  --neutral: #a2918d;
+  --ai-accent: #f8cfa4;
+  --ai-accent-fg: #2a1208;
+  --focus-ring: 0 0 0 3px rgba(110, 72, 72, 0.28);
+
+  /* Glass finish for every white surface (cards, panels, tables, inputs, menus, dialogs).
+     Muted text stays above 5:1 on the frosted surface over the ambient backdrop. */
+  --glass-bg: rgba(255, 255, 255, 0.66);
+  --glass-bg-strong: rgba(255, 255, 255, 0.9); /* menus and dialogs: read over busy content */
+  --glass-filter: blur(18px) saturate(1.45);
+}
+
+/*
+ * SpendWise design tokens. shadcn/ui components read these variables,
+ * so changing a colour here re-themes every button, input and card.
+ */
+:root {
+  --background: var(--bg);
+  --foreground: var(--text);
+  --muted-foreground: var(--text-muted);
+  --card: var(--glass-bg); /* frosted glass; --surface stays solid white */
+  --card-foreground: var(--text);
+  --border: #ece4e2;
+  --input: #d3c4bf;
+  --primary: var(--brand-600);
+  --primary-hover: var(--brand-700);
+  --primary-foreground: #ffffff;
+  --ring: var(--brand-600);
+  --success: #047857;
+  --warning: #b45309;
+  --danger: #c42a45; /* 5.6:1 with white */
+  --danger-soft: #fef2f2;
+  --warning-soft: #fffbeb;
+  --brand-navy: var(--ink-dark);
+  --radius: 14px;
+}
+
+/*
+ * Brand palette: #6E4848 plum-rose (primary, matches the glass sidebar), #2D4354 slate blue (AI mark,
+ * charts), #73766A sage (chart and stage categories only; neutrals are warm rose-taupe greys), #FED7A5 sand, #9E6752 terracotta,
+ * #534145 plum, #20212B ink. The Tailwind scales below are re-pointed at it, so classes such
+ * as text-indigo-600 or bg-slate-100 pick up the palette without touching any component.
+ * Status colours (emerald, amber, rose, red) are kept so their meaning stays clear.
+ */
+@theme {
+  --color-indigo-50: #faf6f5;
+  --color-indigo-100: #f4eeed;
+  --color-indigo-200: #e6d0cd;
+  --color-indigo-300: #d2ada8;
+  --color-indigo-400: #b4847e;
+  --color-indigo-500: #8c5f4f;
+  --color-indigo-600: #6e4848;
+  --color-indigo-700: #5a3a3a;
+  --color-indigo-800: #47302f;
+  --color-indigo-900: #352425;
+  --color-indigo-950: #231a1c;
+
+  --color-violet-50: #faf3ef;
+  --color-violet-100: #f3e3da;
+  --color-violet-200: #e6c6b6;
+  --color-violet-300: #d4a28c;
+  --color-violet-400: #c98e74;
+  --color-violet-500: #ad725b;
+  --color-violet-600: #9e6752;
+  --color-violet-700: #835444;
+  --color-violet-800: #6a4438;
+  --color-violet-900: #534145;
+  --color-violet-950: #2e1f1a;
+
+  --color-purple-50: #f7f3f4;
+  --color-purple-100: #ece4e6;
+  --color-purple-200: #d8c9cc;
+  --color-purple-300: #bba4a9;
+  --color-purple-400: #957a80;
+  --color-purple-500: #765e63;
+  --color-purple-600: #634d52;
+  --color-purple-700: #534145;
+  --color-purple-800: #45363a;
+  --color-purple-900: #382c2f;
+  --color-purple-950: #221a1c;
+
+  --color-slate-50: #fbf8f7;
+  --color-slate-100: #f4ecea;
+  --color-slate-200: #e9dfdc;
+  --color-slate-300: #d6c8c4;
+  --color-slate-400: #a2918d;
+  --color-slate-500: #6e5d5a;
+  --color-slate-600: #5f4f4d;
+  --color-slate-700: #4a3c3c;
+  --color-slate-800: #33282a;
+  --color-slate-900: #1f1a1b;
+  --color-slate-950: #16171e;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-warning-soft: var(--warning-soft);
+  --color-brand-navy: var(--brand-navy);
+
+  --radius-card: var(--radius);
+  --radius-control: 10px;
+
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-heading: 'Space Grotesk', 'Inter', ui-sans-serif, sans-serif;
+
+  /* Wrong code on the 2-step check. Turned off by motion-reduce:animate-none. */
+  --animate-shake: shake 0.4s ease-in-out;
+  @keyframes shake {
+    20% {
+      transform: translateX(-6px);
+    }
+    40% {
+      transform: translateX(6px);
+    }
+    60% {
+      transform: translateX(-4px);
+    }
+    80% {
+      transform: translateX(4px);
+    }
+  }
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  html {
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+}
+
+/* ------------------------------------------------------------------------------------------
+ * SpendWise redesign (UX redesign board): shared look for every screen.
+ * Class names are prefixed sw- so they never clash with Tailwind utilities (e.g. "grid").
+ * Motion follows the board's rule: animate arrival and feedback, never block reading, and
+ * turn it all off when the system asks for reduced motion.
+ * ---------------------------------------------------------------------------------------- */
+:root {
+  --sw-line: #ece4e2;
+  --sw-line-soft: #f2e9e6;
+  --sw-control-line: #d3c4bf;
+  --sw-indigo-soft: #faf6f5;
+  --sw-indigo-ink: #5a3a3a;
+
+  /* Motion tokens: one timing scale for the whole app.
+     fast = hover / press feedback, base = small state changes, slow = things arriving. */
+  --motion-fast: 140ms;
+  --motion-base: 200ms;
+  --motion-slow: 320ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+@layer base {
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading);
+  }
+  :focus-visible {
+    outline-color: #6e4848;
+  }
+}
+
+@layer components {
+  /* Page header: title and one line under it, actions on the right */
+  .sw-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .sw-head h1 {
+    font-family: var(--font-heading);
+    font-size: 26px;
+    line-height: 1.2;
+    font-weight: 600;
+  }
+  .sw-head p {
+    color: #6b5f60;
+  }
+
+  /* Panel: white box with a title row */
+  .sw-panel {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 10px;
+    border: 1px solid var(--sw-line);
+    border-radius: 14px;
+    background: var(--glass-bg);
+    padding: 18px;
+  }
+
+  /* Notes and banners */
+  .sw-note {
+    border-radius: 12px;
+    background: #f4ecea;
+    padding: 12px 16px;
+    color: #33282a;
+  }
+  .sw-note.amber {
+    background: #fff4e5;
+    color: #78350f;
+  }
+  .sw-note.red {
+    background: #fdecec;
+    color: #7f1d1d;
+  }
+  .sw-note.green {
+    background: #e7f6ef;
+    color: #065f46;
+  }
+  .sw-note.indigo {
+    background: var(--sw-indigo-soft);
+    color: #47302f;
+  }
+
+  /* The one decision that matters most, at the top of Home */
+  .sw-urgent {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    border: 2px solid #f5c2c2;
+    border-radius: 16px;
+    background: var(--glass-bg);
+    padding: 20px;
+  }
+  .sw-urgent.indigo {
+    border-color: #e6d0cd;
+    background: var(--sw-indigo-soft);
+    color: #20212b;
+  }
+  .sw-urgent h2 {
+    font-size: 17px;
+    font-weight: 600;
+    margin-top: 6px;
+  }
+
+  /* Navy total, e.g. "Total you could save" */
+  .sw-hero {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    border-radius: 16px;
+    background: #20212b;
+    padding: 24px;
+    color: #fff;
+  }
+  .sw-hero strong {
+    font: 600 44px/1.1 var(--font-heading);
+  }
+
+  /* Sticky tray for what is chosen */
+  .sw-tray {
+    position: sticky;
+    bottom: 12px;
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    border-radius: 14px;
+    background: #20212b;
+    padding: 12px 16px;
+    color: #fff;
+  }
+
+  /* Pills */
+  .sw-pill {
+    display: inline-block;
+    align-self: flex-start;
+    white-space: nowrap;
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    background: #f4ecea;
+    color: #4a3c3c;
+  }
+  .sw-pill.green {
+    background: #e7f6ef;
+    color: #046c4e;
+  }
+  .sw-pill.red {
+    background: #fdecec;
+    color: #c42a45;
+  }
+  .sw-pill.amber {
+    background: #fff4e5;
+    color: #92400e;
+  }
+  .sw-pill.indigo {
+    background: var(--sw-indigo-soft);
+    color: var(--sw-indigo-ink);
+  }
+
+  /* Filter chips */
+  .sw-chip {
+    min-height: 38px;
+    cursor: pointer;
+    border: 1px solid var(--sw-control-line);
+    border-radius: 999px;
+    background: var(--glass-bg);
+    padding: 0 14px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .sw-chip[aria-pressed='true'] {
+    border-color: #20212b;
+    background: #20212b;
+    color: #fff;
+  }
+
+  /* Approval trail: done, now, still to come */
+  .sw-trail {
+    display: flex;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .sw-trail li {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    border-top: 6px solid var(--sw-line);
+    padding-top: 4px;
+    font-size: 12px;
+  }
+  .sw-trail li.done {
+    border-color: #047857;
+  }
+  .sw-trail li.now {
+    border-color: #d97706;
+    font-weight: 700;
+  }
+
+  /* Key / value rows */
+  .sw-kv {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-top: 1px solid var(--sw-line-soft);
+    padding: 8px 0;
+  }
+
+  /* Big number */
+  .sw-big {
+    display: block;
+    font-family: var(--font-heading);
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  /* Progress bar */
+  .sw-bar {
+    width: 100%;
+    height: 8px;
+    overflow: hidden;
+    border-radius: 4px;
+    background: var(--sw-line-soft);
+  }
+  .sw-bar > i {
+    display: block;
+    height: 100%;
+    border-radius: 4px;
+    background: #6e4848;
+  }
+  .sw-bar > i.amber {
+    background: #d97706;
+  }
+
+  /* Tables inside a panel */
+  .sw-table th {
+    background: #fbf8f7;
+    color: #6b5f60;
+    font-size: 12px;
+  }
+
+  /* Navy hero with a background (Help) */
+  .sw-helphero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+  .sw-helphero > *:not(.sw-bg) {
+    position: relative;
+  }
+
+  /* Decorative background layer */
+  .sw-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+}
+
+/* ---------- SpotlightCard: soft light that follows the pointer ---------- */
+.sw-spotlight {
+  --sw-mx: 50%;
+  --sw-my: 50%;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.sw-spotlight::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(
+    420px circle at var(--sw-mx) var(--sw-my),
+    rgba(110, 72, 72, 0.09),
+    transparent 60%
+  );
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+.sw-spotlight::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  padding: 1px;
+  background: radial-gradient(
+    260px circle at var(--sw-mx) var(--sw-my),
+    rgba(110, 72, 72, 0.55),
+    transparent 70%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+@media (hover: hover) {
+  .sw-spotlight:hover::before,
+  .sw-spotlight:hover::after {
+    opacity: 1;
+  }
+}
+
+/* ---------- StarBorder: a light that runs round the main button ---------- */
+.sw-star {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  overflow: hidden;
+  border-radius: 12px;
+  padding: 2px;
+}
+.sw-star::before {
+  content: '';
+  position: absolute;
+  inset: -150%;
+  z-index: -1;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0 72%,
+    #d2ada8 82%,
+    #6e4848 90%,
+    transparent 100%
+  );
+  animation: sw-spin 4s linear 2;
+}
+.sw-star > * {
+  position: relative;
+}
+
+/* ---------- FadeContent: content arrives softly ---------- */
+.sw-fade {
+  animation: sw-fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.sw-stagger > * {
+  animation: sw-fade-up 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.sw-stagger > *:nth-child(2) {
+  animation-delay: 0.04s;
+}
+.sw-stagger > *:nth-child(3) {
+  animation-delay: 0.08s;
+}
+.sw-stagger > *:nth-child(4) {
+  animation-delay: 0.12s;
+}
+.sw-stagger > *:nth-child(5) {
+  animation-delay: 0.16s;
+}
+.sw-stagger > *:nth-child(n + 6) {
+  animation-delay: 0.2s;
+}
+
+/* ---------- ShinyText: "Reading your spend data…" ---------- */
+.sw-shiny {
+  background: linear-gradient(110deg, #7a6864 35%, #6e4848 50%, #7a6864 65%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: sw-shine 1.6s linear infinite;
+}
+
+/* ---------- Backgrounds (sign-in brand panel, Ask empty state, Help hero) ---------- */
+.sw-aurora {
+  position: absolute;
+  inset: -20%;
+  filter: blur(48px);
+  opacity: 0.75;
+}
+.sw-aurora > i {
+  position: absolute;
+  width: 60%;
+  height: 60%;
+  border-radius: 50%;
+  mix-blend-mode: screen;
+  animation: sw-drift 18s ease-in-out infinite alternate;
+}
+.sw-aurora > i:nth-child(1) {
+  left: -5%;
+  top: 0;
+  background: radial-gradient(circle, #6e4848 0%, transparent 65%);
+}
+.sw-aurora > i:nth-child(2) {
+  right: -10%;
+  top: 20%;
+  background: radial-gradient(circle, #8c5f4f 0%, transparent 65%);
+  animation-duration: 22s;
+  animation-direction: alternate-reverse;
+}
+.sw-aurora > i:nth-child(3) {
+  left: 25%;
+  bottom: -15%;
+  background: radial-gradient(circle, #9e6752 0%, transparent 65%);
+  animation-duration: 26s;
+}
+.sw-dotgrid {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle, #5a3a3a 2px, transparent 2.5px);
+  background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(ellipse at 70% 50%, #000 0%, transparent 75%);
+  mask-image: radial-gradient(ellipse at 70% 50%, #000 0%, transparent 75%);
+}
+.sw-dotgrid::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle, #d2ada8 2px, transparent 2.5px);
+  background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(circle at var(--sw-dx, 80%) 50%, #000 0, transparent 22%);
+  mask-image: radial-gradient(circle at var(--sw-dx, 80%) 50%, #000 0, transparent 22%);
+  animation: sw-sweep 9s ease-in-out infinite alternate;
+}
+
+@property --sw-dx {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 80%;
+}
+
+@keyframes sw-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes sw-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes sw-shine {
+  from {
+    background-position: 125% 0;
+  }
+  to {
+    background-position: -125% 0;
+  }
+}
+@keyframes sw-drift {
+  from {
+    transform: translate(0, 0) scale(1);
+  }
+  to {
+    transform: translate(12%, 8%) scale(1.15);
+  }
+}
+@keyframes sw-sweep {
+  from {
+    --sw-dx: 20%;
+  }
+  to {
+    --sw-dx: 95%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sw-star::before,
+  .sw-fade,
+  .sw-stagger > *,
+  .sw-shiny,
+  .sw-aurora > i,
+  .sw-dotgrid::after {
+    animation: none !important;
+  }
+  .sw-shiny {
+    color: #6b5f60;
+    background: none;
+  }
+}
+
+/* Threads: flowing lines behind Signed out */
+.sw-threads {
+  position: absolute;
+  inset: 0;
+  width: 200%;
+  height: 100%;
+  animation: sw-threads 30s linear infinite;
+}
+@keyframes sw-threads {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sw-threads {
+    animation: none;
+  }
+}
+
+/* ---------- AnimatedList: framed list of tiles (Approvals queue) ---------- */
+.sw-alist {
+  border-radius: 26px;
+  background: rgba(244, 236, 234, 0.8);
+  padding: 6px;
+  box-shadow:
+    inset 0 0 0 1px rgba(32, 33, 43, 0.07),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 22px 44px -22px rgba(32, 33, 43, 0.3),
+    0 6px 16px -10px rgba(32, 33, 43, 0.16);
+}
+.sw-alist-group {
+  padding: 8px 10px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: rgba(32, 33, 43, 0.6);
+}
+.sw-alist-items {
+  display: grid;
+  gap: 8px;
+  padding: 0 0 8px;
+}
+.sw-alist-item {
+  border-radius: 14px;
+  background: linear-gradient(180deg, #ffffff 0%, #faf6f5 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(32, 33, 43, 0.08),
+    inset 0 1px 0 #fff,
+    0 4px 10px -5px rgba(32, 33, 43, 0.25);
+  animation: sw-slide-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: filter 0.15s ease;
+}
+.sw-alist-item:hover {
+  filter: brightness(0.97);
+}
+.sw-alist-item:active {
+  filter: brightness(0.92);
+}
+.sw-alist-item[aria-current='true'] {
+  background: color-mix(in srgb, #6e4848 8%, #fff);
+  box-shadow:
+    inset 0 0 0 1px #6e4848,
+    0 4px 10px -5px rgba(32, 33, 43, 0.25);
+}
+.sw-alist-items > li:nth-child(2) .sw-alist-item {
+  animation-delay: 0.05s;
+}
+.sw-alist-items > li:nth-child(3) .sw-alist-item {
+  animation-delay: 0.1s;
+}
+.sw-alist-items > li:nth-child(n + 4) .sw-alist-item {
+  animation-delay: 0.15s;
+}
+@keyframes sw-slide-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Tables: header row as in the redesign (utilities on a table still win) */
+@layer base {
+  thead th {
+    background: #fbf8f7;
+    color: #6b5f60;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sw-alist-item {
+    animation: none !important;
+  }
+}
+
+/* ---------- Sidebar: thin scrollbar, animated active page ---------- */
+/* The scrollbar only shows while the pointer is over the sidebar, and never takes width
+   from the company card (short windows and browser zoom used to squeeze it). */
+.sw-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+.sw-scroll:hover,
+.sw-scroll:focus-within {
+  scrollbar-color: #d3c4bf transparent;
+}
+.sw-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.sw-scroll::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: transparent;
+}
+.sw-scroll:hover::-webkit-scrollbar-thumb {
+  background: #d3c4bf;
+}
+
+.sw-navlink {
+  position: relative;
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease;
+}
+.sw-navlink svg {
+  transition:
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.18s ease;
+}
+.sw-navlink:hover svg {
+  transform: translateX(2px);
+}
+.sw-navlink[aria-current='page'] {
+  background: linear-gradient(90deg, #faf6f5 0%, rgba(243, 232, 230, 0.55) 100%);
+  box-shadow: inset 0 0 0 1px rgba(110, 72, 72, 0.14);
+}
+/* Accent bar at the left edge of the current page */
+.sw-navlink::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: linear-gradient(180deg, #8c5f4f, #6e4848);
+  transform: scaleY(0);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sw-navlink[aria-current='page']::before {
+  transform: scaleY(1);
+}
+.sw-badge {
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: #f4ecea;
+  padding: 1px 6px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 18px;
+  color: #7a6864;
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease;
+}
+.sw-navlink[aria-current='page'] .sw-badge {
+  background: #fff;
+  color: #5a3a3a;
+}
+
+/* ---------- Top bar: frosted glass over the page as it scrolls ---------- */
+.sw-glassbar {
+  background: rgba(255, 255, 255, 0.82);
+  -webkit-backdrop-filter: saturate(1.6) blur(12px);
+  backdrop-filter: saturate(1.6) blur(12px);
+}
+
+/* ---------- Help hero: deep navy with moving light ---------- */
+.sw-helphero {
+  background:
+    radial-gradient(120% 140% at 100% 0%, #47302f 0%, transparent 55%),
+    linear-gradient(135deg, #20212b 0%, #534145 55%, #20212b 100%);
+}
+.sw-helphero .sw-aurora {
+  opacity: 0.55;
+}
+.sw-helphero .sw-dotgrid {
+  -webkit-mask-image: radial-gradient(ellipse 70% 90% at 78% 50%, #000 0%, transparent 72%);
+  mask-image: radial-gradient(ellipse 70% 90% at 78% 50%, #000 0%, transparent 72%);
+}
+/* Soft line of light along the bottom edge */
+.sw-helphero::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(210, 173, 168, 0.7), transparent);
+}
+
+/* GradientText: the user's name in the hero */
+.sw-gradient-text {
+  background: linear-gradient(
+    90deg,
+    #e6d0cd 0%,
+    #ffe8cc 30%,
+    #f4eeed 55%,
+    #d4a28c 80%,
+    #e6d0cd 100%
+  );
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: sw-gradient-pan 6s linear 1;
+}
+@keyframes sw-gradient-pan {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* Search box with a glow when it has focus */
+.sw-hero-search input {
+  box-shadow:
+    0 10px 30px -12px rgba(2, 6, 23, 0.55),
+    0 0 0 1px rgba(255, 255, 255, 0.12);
+  transition: box-shadow 0.25s ease;
+}
+.sw-hero-search input:focus-visible {
+  box-shadow:
+    0 0 0 4px rgba(196, 154, 146, 0.45),
+    0 14px 36px -12px rgba(140, 95, 79, 0.65);
+}
+
+/* Glass chips under the search */
+.sw-glass-chip {
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  transition:
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.18s ease,
+    border-color 0.18s ease;
+}
+.sw-glass-chip:hover {
+  transform: translateY(-1px);
+}
+
+/* Cards that rise a little under the pointer */
+.sw-lift {
+  transition:
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.25s ease,
+    border-color 0.2s ease;
+}
+@media (hover: hover) {
+  .group:hover > .sw-lift,
+  .sw-lift:hover {
+    transform: translateY(-3px);
+    border-color: rgba(110, 72, 72, 0.35);
+    box-shadow:
+      0 1px 2px rgba(32, 33, 43, 0.04),
+      0 22px 44px -22px rgba(110, 72, 72, 0.35);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sw-gradient-text {
+    animation: none;
+  }
+  .sw-navlink,
+  .sw-navlink svg,
+  .sw-navlink::before,
+  .sw-glass-chip,
+  .sw-lift {
+    transition: none;
+  }
+  .sw-navlink:hover svg,
+  .sw-glass-chip:hover,
+  .group:hover > .sw-lift,
+  .sw-lift:hover {
+    transform: none;
+  }
+}
+
+/* ======================================================================
+   Motion system: shared parts every screen uses (buttons, fields, cards,
+   dialogs, menus, loading placeholders, tables, page sections).
+   Decorative only; all of it stops when the system asks for reduced motion.
+   ====================================================================== */
+
+/* Page sections arrive one after another */
+.sw-page > * > * {
+  animation: sw-fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.sw-page > * > :nth-child(2) {
+  animation-delay: 0.05s;
+}
+.sw-page > * > :nth-child(3) {
+  animation-delay: 0.1s;
+}
+.sw-page > * > :nth-child(4) {
+  animation-delay: 0.15s;
+}
+.sw-page > * > :nth-child(5) {
+  animation-delay: 0.2s;
+}
+.sw-page > * > :nth-child(n + 6) {
+  animation-delay: 0.25s;
+}
+
+/* Buttons: press feedback; a light sweeps across primary buttons on hover */
+.sw-btn {
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease,
+    box-shadow 0.2s ease,
+    transform 0.12s ease,
+    background-position 0.7s ease;
+}
+.sw-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+@layer components {
+  .sw-btn-primary {
+    background-image: linear-gradient(
+      110deg,
+      transparent 35%,
+      rgba(255, 255, 255, 0.22) 50%,
+      transparent 65%
+    );
+    background-size: 250% 100%;
+    background-position: 130% 0;
+    background-repeat: no-repeat;
+    box-shadow: 0 6px 16px -8px rgba(110, 72, 72, 0.55);
+  }
+  .sw-btn-primary:hover:not(:disabled) {
+    background-position: -30% 0;
+    box-shadow: 0 10px 22px -10px rgba(110, 72, 72, 0.7);
+  }
+}
+
+/* Fields: soft indigo glow when selected */
+@layer components {
+  .sw-field {
+    transition:
+      border-color 0.18s ease,
+      box-shadow 0.2s ease,
+      background-color 0.18s ease;
+  }
+  .sw-field:hover:not(:disabled):not(:focus-visible):not([aria-invalid='true']) {
+    border-color: #d2ada8;
+  }
+  .sw-field:focus-visible {
+    box-shadow: 0 0 0 4px rgba(140, 95, 79, 0.14);
+  }
+}
+
+/* Cards rise softly under the pointer */
+@layer components {
+  .sw-card {
+    box-shadow: 0 1px 2px rgba(32, 33, 43, 0.04);
+    transition:
+      box-shadow 0.25s ease,
+      border-color 0.25s ease;
+  }
+  @media (hover: hover) {
+    .sw-card:hover {
+      box-shadow:
+        0 1px 2px rgba(32, 33, 43, 0.04),
+        0 16px 36px -22px rgba(32, 33, 43, 0.28);
+    }
+  }
+}
+
+/* Loading placeholders: a shimmer instead of a pulse */
+@layer components {
+  .sw-shimmer {
+    position: relative;
+    overflow: hidden;
+  }
+}
+
+.sw-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.65) 50%,
+    transparent 80%
+  );
+  transform: translateX(-100%);
+  animation: sw-shimmer 1.4s ease-in-out infinite;
+}
+@keyframes sw-shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* Dialogs and drawers: blurred backdrop; open and close with motion */
+.sw-overlay {
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+.sw-overlay[data-state='open'] {
+  animation: sw-fade-in 0.2s ease both;
+}
+.sw-overlay[data-state='closed'] {
+  animation: sw-fade-out 0.15s ease both;
+}
+.sw-dialog {
+  box-shadow:
+    0 24px 60px -20px rgba(32, 33, 43, 0.45),
+    0 0 0 1px rgba(32, 33, 43, 0.04);
+}
+.sw-dialog-center[data-state='open'],
+.sw-dialog-top[data-state='open'] {
+  animation: sw-pop-in 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.sw-dialog-center[data-state='closed'],
+.sw-dialog-top[data-state='closed'] {
+  animation: sw-pop-out 0.15s ease both;
+}
+.sw-dialog-right[data-state='open'] {
+  animation: sw-from-right 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.sw-dialog-right[data-state='closed'] {
+  animation: sw-to-right 0.2s ease both;
+}
+.sw-dialog-left[data-state='open'] {
+  animation: sw-from-left 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.sw-dialog-left[data-state='closed'] {
+  animation: sw-to-left 0.2s ease both;
+}
+
+/* Menus, pop-ups and tooltips grow from where they open */
+.sw-pop {
+  transform-origin: var(
+    --radix-dropdown-menu-content-transform-origin,
+    var(
+      --radix-popover-content-transform-origin,
+      var(--radix-tooltip-content-transform-origin, top)
+    )
+  );
+}
+.sw-pop[data-state='open'],
+.sw-pop[data-state='delayed-open'],
+.sw-pop[data-state='instant-open'] {
+  animation: sw-pop-in 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.sw-pop[data-state='closed'] {
+  animation: sw-pop-out 0.12s ease both;
+}
+
+@keyframes sw-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes sw-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes sw-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(4px);
+  }
+}
+@keyframes sw-pop-out {
+  to {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+@keyframes sw-from-right {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes sw-to-right {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes sw-from-left {
+  from {
+    transform: translateX(-100%);
+  }
+}
+@keyframes sw-to-left {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+/* Tables: rows light up under the pointer (a row's own colour still wins) */
+@layer base {
+  tbody tr > td {
+    transition: background-color 0.15s ease;
+  }
+  tbody tr:hover > td {
+    background-color: rgba(243, 232, 230, 0.45);
+  }
+}
+
+/* Selected text and scrollbars in the brand colours */
+::selection {
+  background: rgba(140, 95, 79, 0.2);
+}
+* {
+  scrollbar-color: #d3c4bf transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sw-page > * > *,
+  .sw-shimmer::after,
+  .sw-overlay,
+  .sw-dialog,
+  .sw-pop {
+    animation: none !important;
+  }
+  .sw-btn,
+  .sw-field,
+  .sw-card {
+    transition: none;
+  }
+  .sw-btn:active:not(:disabled) {
+    transform: none;
+  }
+}
+
+/* Before/after bars (Reports & alerts): they grow from the left when the page opens */
+.sw-bar-grow {
+  transform-origin: left center;
+  animation: sw-bar-grow 0.6s var(--ease-out) 0.1s both;
+}
+@keyframes sw-bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sw-bar-grow {
+    animation: none;
+  }
+}
+
+/* Pages hold still at their edges: no rubber-band bounce. Edge and Chrome let a touchpad pull
+   the whole page past its top or bottom, showing a plain strip that then snaps back. Normal
+   scrolling is unchanged; only that bounce is turned off. (Sideways is left alone so the
+   touchpad swipe for Back keeps working.) */
+html,
+body {
+  overscroll-behavior-y: none;
+}

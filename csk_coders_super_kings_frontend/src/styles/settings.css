@@ -1,0 +1,398 @@
+/* ---------------------------------------------------------------------------------------------
+   Company settings (pages/Settings.tsx): a glass hero, animated tabs with a sliding pill
+   (21st.dev "animated tabs" style) and glass cards. Strictly scoped to .sw-settings, so the
+   Profile page, which shares the same section cards, keeps its own look. Looks only.
+   --------------------------------------------------------------------------------------------- */
+.sw-settings {
+  --set-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --set-spring: var(--ease-out);
+}
+
+/* A soft colour mesh drifting behind the top of the page */
+.sw-set-mesh {
+  position: absolute;
+  inset: -24px 0 auto 0;
+  height: 420px;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 35%, transparent);
+  mask-image: linear-gradient(to bottom, #000 35%, transparent);
+}
+.sw-set-mesh i {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(64px);
+  opacity: 0.5;
+  animation: sw-set-drift 18s ease-in-out infinite alternate;
+}
+.sw-set-mesh i:nth-child(1) {
+  width: 340px;
+  height: 340px;
+  left: -80px;
+  top: -90px;
+  background: #e6d0cd;
+}
+.sw-set-mesh i:nth-child(2) {
+  width: 300px;
+  height: 300px;
+  right: 6%;
+  top: -70px;
+  background: #f3e3da;
+  animation-delay: -6s;
+}
+.sw-set-mesh i:nth-child(3) {
+  width: 260px;
+  height: 260px;
+  left: 42%;
+  top: 70px;
+  background: #ffe8cc;
+  opacity: 0.32;
+  animation-delay: -12s;
+}
+@keyframes sw-set-drift {
+  to {
+    transform: translate3d(40px, 28px, 0) scale(1.12);
+  }
+}
+
+/* ---------- Hero: frosted panel, spinning colour halo round a gear tile ---------- */
+.sw-set-hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  overflow: hidden;
+  padding: 18px 20px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.5));
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  backdrop-filter: blur(14px) saturate(1.3);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 18px 40px -28px rgba(71, 48, 47, 0.45);
+  animation: sw-set-rise 0.6s var(--set-ease) both;
+}
+/* A thin colour line along the top edge */
+.sw-set-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0 24px auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #c49a92, #c98e74, #fed7a5, transparent);
+  opacity: 0.8;
+}
+/* A light sweeps across once as the page opens */
+.sw-set-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    transparent 38%,
+    rgba(255, 255, 255, 0.75) 50%,
+    transparent 62%
+  );
+  transform: translateX(-100%);
+  animation: sw-set-sweep 1.4s 0.35s var(--set-ease) both;
+}
+@keyframes sw-set-sweep {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes sw-set-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.sw-set-icon {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+}
+.sw-set-icon-ring {
+  position: absolute;
+  inset: 2px;
+  border-radius: 18px;
+  background: conic-gradient(from 0deg, #c49a92, #c98e74, #fed7a5, #c49a92);
+  filter: blur(7px);
+  opacity: 0.6;
+  animation: sw-set-spin 6s linear 1;
+}
+@keyframes sw-set-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.sw-set-icon-tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  color: #fff;
+  background: linear-gradient(135deg, #8c5f4f, #6e4848 55%, #9e6752);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.15),
+    0 10px 20px -10px rgba(110, 72, 72, 0.8);
+}
+.sw-set-icon-tile svg {
+  width: 24px;
+  height: 24px;
+  transition: transform 0.9s var(--set-ease);
+}
+.sw-set-hero:hover .sw-set-icon-tile svg {
+  transform: rotate(90deg);
+}
+
+/* ---------- Tabs: a pill glides to the chosen tab (framer-motion layoutId) ---------- */
+.sw-set-tabs {
+  scrollbar-width: none;
+  animation: sw-set-rise 0.6s 0.08s var(--set-ease) both;
+}
+.sw-set-tabs::-webkit-scrollbar {
+  display: none;
+}
+/* Wider screens: the tabs sit in one frosted track */
+@media (min-width: 640px) {
+  .sw-set-tabs {
+    width: fit-content;
+    max-width: 100%;
+    padding-top: 6px;
+    padding-bottom: 6px;
+    border-radius: 9999px;
+    border: 1px solid rgba(233, 223, 220, 0.95);
+    background: rgba(255, 255, 255, 0.62);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    box-shadow:
+      inset 0 1px 0 #fff,
+      0 10px 26px -20px rgba(32, 33, 43, 0.4);
+  }
+}
+/* Phones: the row scrolls, so each tab keeps a chip outline */
+@media (max-width: 639.98px) {
+  .sw-set-tab:not([aria-selected='true']) {
+    background: rgba(255, 255, 255, 0.85);
+    box-shadow: inset 0 0 0 1px #e9dfdc;
+  }
+}
+.sw-set-tab {
+  transition:
+    color 0.25s ease,
+    background-color 0.25s ease,
+    transform 0.25s var(--set-spring);
+}
+.sw-set-tab:not([aria-selected='true']):hover {
+  color: #5a3a3a;
+  background-color: rgba(140, 95, 79, 0.08);
+}
+.sw-set-tab--danger:not([aria-selected='true']):hover {
+  color: #c42a45;
+  background-color: rgba(220, 38, 38, 0.08);
+}
+.sw-set-tab:active {
+  transform: scale(0.96);
+}
+.sw-set-tab-icon {
+  opacity: 0.7;
+  transition:
+    transform 0.35s var(--set-spring),
+    opacity 0.2s ease;
+}
+.sw-set-tab:hover .sw-set-tab-icon,
+.sw-set-tab[aria-selected='true'] .sw-set-tab-icon {
+  opacity: 1;
+}
+.sw-set-tab:hover .sw-set-tab-icon {
+  transform: translateY(-1px) scale(1.12);
+}
+.sw-set-pill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #5a3a3a, #20212b 55%, #534145);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 0 0 1px rgba(140, 95, 79, 0.25),
+    0 8px 18px -8px rgba(71, 48, 47, 0.75);
+}
+.sw-set-pill--danger {
+  background: linear-gradient(135deg, #f87171, #dc2626 55%, #c42a45);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    0 0 0 1px rgba(220, 38, 38, 0.25),
+    0 8px 18px -8px rgba(196, 42, 69, 0.7);
+}
+
+/* ---------- The opened tab fades and rises in (replays on every tab change) ---------- */
+.sw-set-enter {
+  animation: sw-set-in 0.5s var(--set-ease) both;
+}
+@keyframes sw-set-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+/* ---------- Cards: frosted glass, a colour line on top when hovered or in use ---------- */
+.sw-settings .sw-card {
+  background-color: rgba(255, 255, 255, 0.84);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+  border-color: rgba(233, 223, 220, 0.95);
+}
+.sw-settings .sw-card::before {
+  content: '';
+  position: absolute;
+  inset: -1px 28px auto;
+  height: 2px;
+  border-radius: 2px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, #c49a92, #c98e74, #fed7a5, transparent);
+  opacity: 0;
+  transform: scaleX(0.4);
+  transition:
+    opacity 0.35s ease,
+    transform 0.5s var(--set-ease);
+}
+.sw-settings .sw-card:hover::before,
+.sw-settings .sw-card:focus-within::before {
+  opacity: 1;
+  transform: none;
+}
+.sw-settings .sw-card:focus-within {
+  border-color: rgba(140, 95, 79, 0.35);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.9) inset,
+    0 0 0 4px rgba(140, 95, 79, 0.06),
+    0 22px 44px -26px rgba(32, 33, 43, 0.35);
+}
+/* Danger zone card keeps its red edge and gets a red line */
+.sw-settings .sw-card.border-danger\/40 {
+  border-color: rgba(220, 38, 38, 0.4);
+}
+.sw-settings .sw-card.border-danger\/40::before {
+  background: linear-gradient(90deg, transparent, #f87171, #dc2626, transparent);
+}
+.sw-settings .sw-card.border-danger\/40:focus-within {
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.9) inset,
+    0 0 0 4px rgba(220, 38, 38, 0.06),
+    0 22px 44px -26px rgba(127, 29, 29, 0.3);
+}
+/* Section titles get a small colour bar */
+.sw-settings .sw-card h2.font-heading::before {
+  content: '';
+  display: inline-block;
+  width: 4px;
+  height: 0.9em;
+  margin-right: 10px;
+  border-radius: 4px;
+  vertical-align: -0.08em;
+  background: linear-gradient(180deg, #8c5f4f, #9e6752);
+}
+.sw-settings .sw-card h2.text-danger::before {
+  background: linear-gradient(180deg, #f87171, #dc2626);
+}
+
+/* Loading placeholders (the plain panels a tab shows while it loads) match the glass cards */
+.sw-set-enter > div.rounded-card.bg-card:not(.sw-card) {
+  background-color: rgba(255, 255, 255, 0.84);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+  border-color: rgba(233, 223, 220, 0.95);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.9) inset,
+    0 4px 14px -8px rgba(32, 33, 43, 0.12);
+}
+
+/* Touch screens have no real hover: a tap must not leave an icon lifted or a line showing */
+@media (hover: none) {
+  .sw-set-tab:hover .sw-set-tab-icon,
+  .sw-set-hero:hover .sw-set-icon-tile svg {
+    transform: none;
+  }
+  /* revert-layer: back to the tab's own text colour (red for Danger zone) */
+  .sw-set-tab:not([aria-selected='true']):hover {
+    color: revert-layer;
+    background-color: transparent;
+  }
+  .sw-settings .sw-card:hover:not(:focus-within)::before {
+    opacity: 0;
+    transform: scaleX(0.4);
+  }
+}
+@media (hover: none) and (max-width: 639.98px) {
+  .sw-set-tab:not([aria-selected='true']):hover {
+    background-color: rgba(255, 255, 255, 0.85);
+  }
+}
+
+/* Windows high contrast: the pill colour is dropped, so the chosen tab gets a real outline */
+@media (forced-colors: active) {
+  .sw-set-mesh,
+  .sw-set-hero::after,
+  .sw-set-icon-ring {
+    display: none;
+  }
+  .sw-set-hero,
+  .sw-set-tabs {
+    border: 1px solid CanvasText;
+  }
+  .sw-set-tab[aria-selected='true'] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+  .sw-set-tab:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}
+
+/* ---------- Less motion: everything holds still ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .sw-set-mesh i,
+  .sw-set-hero,
+  .sw-set-hero::after,
+  .sw-set-icon-ring,
+  .sw-set-tabs,
+  .sw-set-enter {
+    animation: none !important;
+  }
+  .sw-set-hero::after {
+    display: none;
+  }
+  .sw-set-tab,
+  .sw-set-tab-icon,
+  .sw-set-icon-tile svg,
+  .sw-settings .sw-card::before {
+    transition: none !important;
+  }
+  .sw-set-tab:active,
+  .sw-set-tab:hover .sw-set-tab-icon,
+  .sw-set-hero:hover .sw-set-icon-tile svg {
+    transform: none !important;
+  }
+}

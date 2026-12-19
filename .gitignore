@@ -1,0 +1,39 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Build outputs
+dist/
+**/dist/
+dist-ssr/
+.next/
+**/.next/
+
+# Environment & secrets (keep .env.example only)
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+*.local
+**/*.local
+
+# Logs & coverage
+logs/
+*.log
+npm-debug.log*
+coverage/
+**/coverage/
+
+# Vercel & local tool artifacts
+.vercel/
+.codewhale/
+.git-backup-*/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json

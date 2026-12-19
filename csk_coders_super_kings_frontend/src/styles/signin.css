@@ -1,0 +1,717 @@
+/*
+ * Sign in page only (src/pages/SignIn.tsx). Every class starts with "si-" so nothing here
+ * reaches another screen.
+ */
+
+@property --si-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+/* ---------- Sign-in pages hold still: no rubber-band bounce ----------
+   Edge and Chrome let a touchpad pull the whole page past its top or bottom edge, which
+   shows the light site background in a strip and then snaps back. On the sign-in pages
+   (anything with .si-stage) the page does not bounce, and the colour behind it is the
+   night backdrop, so even a browser that still bounces shows no light strip. */
+html:has(.si-stage) {
+  overscroll-behavior: none;
+  background: #1a1b23;
+}
+html:has(.si-stage) body {
+  overscroll-behavior: none;
+  background: #1a1b23;
+}
+/* While the sign-in column fits the window (set by src/components/auth/useSteadyStage.ts),
+   the page cannot scroll at all, in any direction. When it does not fit (a very short window),
+   normal scrolling stays on so nothing is cut off. */
+html[data-si-still],
+html[data-si-still] body {
+  overflow: hidden;
+}
+
+/* ---------- Backdrop: midnight slate with slow colour (src/components/auth/SignInBackdrop.tsx) ---------- */
+.si-stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(90% 60% at 50% 0%, rgba(110, 72, 72, 0.35), transparent 65%),
+    radial-gradient(70% 50% at 100% 100%, rgba(158, 103, 82, 0.22), transparent 60%),
+    linear-gradient(180deg, #20212b 0%, #1b1c25 60%, #15161d 100%);
+}
+/* Colour glows that drift: they light the night like an aurora */
+.si-orb {
+  position: absolute;
+  z-index: -1;
+  border-radius: 9999px;
+  filter: blur(80px);
+  opacity: 0.5;
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+.si-orb--a {
+  top: -12%;
+  left: 4%;
+  width: 26rem;
+  height: 26rem;
+  background: radial-gradient(circle, #8c5f4f, transparent 70%);
+  animation: si-float 14s ease-in-out infinite alternate;
+}
+.si-orb--b {
+  right: -4%;
+  bottom: -14%;
+  width: 28rem;
+  height: 28rem;
+  background: radial-gradient(circle, #9e6752, transparent 70%);
+  animation: si-float 18s ease-in-out infinite alternate-reverse;
+}
+.si-orb--c {
+  top: 38%;
+  right: 26%;
+  width: 16rem;
+  height: 16rem;
+  background: radial-gradient(circle, #fed7a5, transparent 70%);
+  opacity: 0.28;
+  animation: si-float 22s ease-in-out infinite alternate;
+}
+@keyframes si-float {
+  from {
+    transform: translate(0, 0) scale(1);
+  }
+  to {
+    transform: translate(6%, 10%) scale(1.12);
+  }
+}
+
+/* ---------- Logo: gradient tile with a turning halo ---------- */
+/* Round, like a profile avatar: a turning gradient ring, a white gap, then the mark */
+.si-logo {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  padding: 3px;
+  border-radius: 9999px;
+  background: conic-gradient(from var(--si-angle), #8c5f4f, #9e6752, #fed7a5, #8c5f4f);
+  animation: si-turn 5s linear infinite;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.si-logo::before {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  z-index: -1;
+  border-radius: 9999px;
+  background: inherit;
+  filter: blur(16px);
+  opacity: 0.5;
+}
+/* Person inside the avatar: a glossy light from the top, and a slow, gentle float */
+.si-avatar {
+  position: relative;
+  box-shadow:
+    inset 0 -6px 14px rgba(32, 33, 43, 0.35),
+    inset 0 2px 0 rgba(255, 255, 255, 0.25);
+}
+.si-avatar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(70% 50% at 50% 0%, rgba(255, 255, 255, 0.35), transparent 70%);
+  pointer-events: none;
+}
+.si-avatar-person {
+  position: relative;
+  filter: drop-shadow(0 2px 3px rgba(32, 33, 43, 0.35));
+  animation: si-breathe 4s ease-in-out infinite;
+}
+@keyframes si-breathe {
+  0%,
+  100% {
+    transform: translateY(1px);
+  }
+  50% {
+    transform: translateY(-1.5px);
+  }
+}
+/* While the password is being checked: the ring turns faster and the padlock pulses */
+.si-logo[data-state='checking'] {
+  animation-duration: 1.1s;
+}
+.si-logo[data-state='checking'] .si-avatar-badge {
+  animation: si-badge-pulse 0.9s ease-in-out infinite;
+}
+@keyframes si-badge-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    box-shadow: 0 4px 10px rgba(110, 72, 72, 0.2);
+  }
+  50% {
+    transform: scale(1.15);
+    box-shadow: 0 0 0 6px rgba(143, 98, 94, 0.18);
+  }
+}
+
+/* Wrong email or password: the ring flashes red and the avatar shakes its head */
+.si-logo[data-state='denied'] {
+  background: conic-gradient(from var(--si-angle), #f43f5e, #fb7185, #f97316, #f43f5e);
+  animation:
+    si-turn 5s linear infinite,
+    si-shake 0.5s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+.si-logo[data-state='denied'] .si-avatar-badge {
+  color: #e11d48;
+}
+@keyframes si-shake {
+  10%,
+  90% {
+    transform: translateX(-1px);
+  }
+  20%,
+  80% {
+    transform: translateX(3px);
+  }
+  30%,
+  50%,
+  70% {
+    transform: translateX(-5px);
+  }
+  40%,
+  60% {
+    transform: translateX(5px);
+  }
+}
+
+/* ---------- Unlock moment (src/components/auth/UnlockOverlay.tsx) ---------- */
+/* The green ring that fades in over the brand ring when the padlock opens */
+.si-unlock-ring {
+  background: conic-gradient(from 200deg, #10b981, #34d399, #fed7a5, #10b981);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px));
+  box-shadow: 0 0 24px rgba(16, 185, 129, 0.55);
+}
+/* The still copy of the sign-in screen: nothing in it moves or replays */
+.si-snapshot *,
+.si-snapshot *::before,
+.si-snapshot *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* Only where there is a real pointer: on touch screens a tap would leave it zoomed */
+@media (hover: hover) {
+  .si-logo:hover {
+    transform: scale(1.05);
+  }
+}
+
+/* ---------- Card: a light that runs round the edge, glass surface, pointer glow ---------- */
+.si-frame {
+  position: relative;
+  border-radius: 1.4rem;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--si-angle),
+    rgba(140, 95, 79, 0.16) 0deg,
+    rgba(140, 95, 79, 0.16) 240deg,
+    #8c5f4f 285deg,
+    #9e6752 315deg,
+    #fed7a5 340deg,
+    rgba(140, 95, 79, 0.16) 360deg
+  );
+  box-shadow:
+    0 1px 2px rgba(32, 33, 43, 0.04),
+    0 30px 60px -28px rgba(110, 72, 72, 0.35);
+  animation: si-turn 7s linear infinite;
+}
+@keyframes si-turn {
+  to {
+    --si-angle: 360deg;
+  }
+}
+.si-card {
+  --sw-mx: 50%;
+  --sw-my: 0%;
+  position: relative;
+  isolation: isolate;
+  border-radius: calc(1.4rem - 1.5px);
+  background: rgba(255, 255, 255, 0.88);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+.si-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(
+    380px circle at var(--sw-mx) var(--sw-my),
+    rgba(140, 95, 79, 0.1),
+    transparent 65%
+  );
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+.si-card:hover::before {
+  opacity: 1;
+}
+
+/* The Sign in button on this page: brand gradient with a sheen on hover */
+.si-card button[type='submit'] {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #6e4848, #835444);
+  box-shadow: 0 10px 24px -12px rgba(110, 72, 72, 0.8);
+  transition:
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.2s ease;
+}
+.si-card button[type='submit']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 35%,
+    rgba(255, 255, 255, 0.35) 50%,
+    transparent 65%
+  );
+  transform: translateX(-120%);
+  transition: transform 0.7s ease;
+  pointer-events: none;
+}
+.si-card button[type='submit']:not(:disabled):hover {
+  transform: translateY(-1px);
+  box-shadow: 0 16px 30px -12px rgba(110, 72, 72, 0.85);
+}
+.si-card button[type='submit']:not(:disabled):hover::after {
+  transform: translateX(120%);
+}
+
+/* ---------- Entrance: each block rises in, one after the other ---------- */
+.si-rise > * {
+  animation: si-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.si-rise > :nth-child(2) {
+  animation-delay: 0.08s;
+}
+.si-rise > :nth-child(3) {
+  animation-delay: 0.16s;
+}
+@keyframes si-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- Heading: the last word in a moving brand gradient ---------- */
+.si-gradient-word {
+  background: linear-gradient(90deg, #6e4848, #9e6752, #7a6864, #6e4848);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: si-pan 6s linear infinite;
+}
+@keyframes si-pan {
+  to {
+    background-position: -300% 0;
+  }
+}
+
+/* ---------- Fields: a glassy look, a clear focus glow, no blue autofill tint ---------- */
+.si-card input:not([type='checkbox']) {
+  background-color: rgba(255, 255, 255, 0.72);
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.si-card input:not([type='checkbox']):hover {
+  border-color: rgba(140, 95, 79, 0.45);
+}
+.si-card input:not([type='checkbox']):focus-visible {
+  background-color: #fff;
+  border-color: #8c5f4f;
+  box-shadow:
+    0 0 0 4px rgba(140, 95, 79, 0.16),
+    0 10px 24px -14px rgba(110, 72, 72, 0.5);
+}
+.si-card input:-webkit-autofill {
+  -webkit-text-fill-color: #20212b;
+  -webkit-box-shadow: 0 0 0 1000px #fff inset;
+  caret-color: #20212b;
+}
+.si-card input:-webkit-autofill:focus-visible {
+  -webkit-box-shadow:
+    0 0 0 1000px #fff inset,
+    0 0 0 4px rgba(140, 95, 79, 0.16);
+}
+
+/* Stars that twinkle */
+.si-star {
+  position: absolute;
+  border-radius: 9999px;
+  background: #f4eeed;
+  box-shadow: 0 0 6px rgba(230, 208, 205, 0.9);
+  animation: si-twinkle 4s ease-in-out infinite;
+}
+@keyframes si-twinkle {
+  0%,
+  100% {
+    opacity: 0.15;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.2);
+  }
+}
+
+/* ---------- Data beams and dot grid (src/components/auth/SignInBackdrop.tsx) ---------- */
+.si-dots {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(162, 145, 141, 0.22) 1px, transparent 1.2px);
+  background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 50%, #000 35%, transparent 85%);
+  mask-image: radial-gradient(ellipse 75% 65% at 50% 50%, #000 35%, transparent 85%);
+}
+/* The same grid, brighter and coloured, shown only round the mouse */
+.si-dots--lit {
+  background-image: radial-gradient(rgba(210, 173, 168, 0.95) 1.2px, transparent 1.6px);
+}
+.si-beams {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 0 6px rgba(196, 154, 146, 0.55));
+}
+.si-beam-track {
+  fill: none;
+  stroke: rgba(162, 145, 141, 0.2);
+  stroke-width: 1.25;
+}
+/* A short bright stretch that runs from the edge to the card, again and again */
+.si-beam-pulse {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 10 90;
+  stroke-dashoffset: 10;
+  animation: si-beam 5s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
+@keyframes si-beam {
+  0% {
+    stroke-dashoffset: 10;
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: -100;
+    opacity: 0;
+  }
+}
+/* Where the beams meet, behind the card */
+.si-beam-core {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 34rem;
+  height: 34rem;
+  translate: -50% -50%;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle,
+    rgba(140, 95, 79, 0.28),
+    rgba(254, 215, 165, 0.08) 45%,
+    transparent 70%
+  );
+  filter: blur(20px);
+  animation: si-core 6s ease-in-out infinite alternate;
+}
+@keyframes si-core {
+  from {
+    opacity: 0.6;
+    scale: 0.92;
+  }
+  to {
+    opacity: 1;
+    scale: 1.06;
+  }
+}
+
+/* On the dark night, the card glows a little */
+.si-stage .si-frame {
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 40px 90px -30px rgba(140, 95, 79, 0.6),
+    0 0 60px -20px rgba(158, 103, 82, 0.35);
+}
+.si-stage .si-card {
+  background: rgba(255, 255, 255, 0.94);
+}
+
+/* ---------- Hero panel on the left (src/components/auth/SignInHero.tsx) ---------- */
+.si-hero {
+  background: #1a1b23;
+}
+/* Night sky: deep navy with soft colour near the horizon */
+.si-hero-sky {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(80% 50% at 20% 0%, rgba(110, 72, 72, 0.45), transparent 60%),
+    radial-gradient(60% 40% at 90% 30%, rgba(158, 103, 82, 0.25), transparent 60%),
+    linear-gradient(180deg, #20212b 0%, #3a3239 55%, #534145 100%);
+}
+/* The planet: a huge sphere rising from the bottom, its edge lit like an atmosphere */
+.si-planet-wrap {
+  position: absolute;
+  left: -25%;
+  right: -25%;
+  bottom: -92%;
+  aspect-ratio: 1;
+}
+.si-planet {
+  width: 100%;
+  height: 100%;
+  border-radius: 9999px;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(210, 173, 168, 0.35), transparent 22%),
+    radial-gradient(circle at 50% 30%, #534145 0%, #2d2a33 40%, #16171e 70%);
+  box-shadow:
+    0 -2px 0 rgba(230, 208, 205, 0.75),
+    0 -10px 40px rgba(196, 154, 146, 0.65),
+    0 -40px 120px rgba(140, 95, 79, 0.45),
+    0 -90px 220px rgba(158, 103, 82, 0.3);
+  animation: si-planet 24s ease-in-out infinite alternate;
+}
+@keyframes si-planet {
+  from {
+    transform: scale(1) rotate(0deg);
+  }
+  to {
+    transform: scale(1.04) rotate(4deg);
+  }
+}
+/* Darkens the edges so the text stays easy to read */
+.si-hero-vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(22, 23, 30, 0.55), transparent 55%),
+    radial-gradient(120% 80% at 50% 50%, transparent 55%, rgba(22, 23, 30, 0.5));
+}
+/* Frosted glass for the bar, chips and app tiles */
+.si-hero-glass {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.04));
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+/* "New" badge: glass, with a light that runs round its edge */
+.si-badge {
+  position: relative;
+  background: rgba(255, 255, 255, 0.06);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.si-badge::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(
+    from var(--si-angle),
+    rgba(255, 255, 255, 0.12) 0deg,
+    rgba(255, 255, 255, 0.12) 250deg,
+    #d2ada8 300deg,
+    #e8b9a0 330deg,
+    rgba(255, 255, 255, 0.12) 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: si-turn 4s linear infinite;
+  pointer-events: none;
+}
+/* Live-dot chip inside the badge: emerald glass and a dot that ripples */
+.si-new-chip {
+  background: rgba(16, 185, 129, 0.12);
+  box-shadow:
+    inset 0 0 0 1px rgba(52, 211, 153, 0.35),
+    0 0 14px -4px rgba(52, 211, 153, 0.55);
+}
+.si-new-ping {
+  animation: si-ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+@keyframes si-ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.75;
+  }
+  80%,
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+/* Serif second line of the headline, in a soft moving gradient */
+.si-serif {
+  font-family: 'Instrument Serif', 'Playfair Display', Georgia, 'Times New Roman', serif;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+.si-hero-gradient {
+  background: linear-gradient(90deg, #e6d0cd, #e8b9a0, #ffe8cc, #e6d0cd);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: si-pan 8s linear infinite;
+}
+/* Fit the sign-in column on short screens (laptops at 640-780px tall, phones):
+   only spacing and avatar scale shrink, so the page sits still instead of scrolling.
+   Colours and motion stay the same. */
+@media (max-height: 860px) {
+  .si-stage {
+    padding-block: 1.25rem;
+  }
+  .si-avatar-row {
+    margin-bottom: 0.875rem;
+  }
+  .si-card {
+    padding: 1.5rem;
+  }
+}
+@media (max-height: 760px) {
+  .si-stage {
+    padding-block: 1rem;
+  }
+  .si-avatar-row {
+    margin-bottom: 0.625rem;
+  }
+  .si-avatar-row .si-avatar {
+    width: 3.25rem;
+    height: 3.25rem;
+  }
+  .si-card {
+    padding: 1.25rem 1.5rem;
+  }
+  .si-card .si-sso-wrap {
+    margin-top: 1rem;
+  }
+  .si-card .si-sep-wrap {
+    margin-block: 0.85rem;
+  }
+  .si-card form {
+    gap: 0.75rem;
+  }
+}
+/* Laptop windows of about 640-680px (1366x768 or 1080p at 150% scaling with browser bar & taskbar) */
+@media (max-height: 680px) {
+  .si-stage {
+    padding-block: 0.625rem;
+  }
+  .si-avatar-row {
+    margin-bottom: 0.45rem;
+  }
+  .si-avatar-row .si-avatar {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+  .si-card {
+    padding: 1rem 1.35rem;
+  }
+  .si-card .si-sso-wrap {
+    margin-top: 0.75rem;
+  }
+  .si-card .si-sep-wrap {
+    margin-block: 0.65rem;
+  }
+  .si-card form {
+    gap: 0.625rem;
+  }
+}
+/* Very short browser windows (e.g. 560-620px tall) */
+@media (max-height: 620px) {
+  .si-stage {
+    padding-block: 0.4rem;
+  }
+  .si-avatar-row {
+    margin-bottom: 0.35rem;
+  }
+  .si-avatar-row .si-avatar {
+    width: 2.35rem;
+    height: 2.35rem;
+  }
+  .si-card {
+    padding: 0.85rem 1.25rem;
+  }
+  .si-card .si-sso-wrap {
+    margin-top: 0.5rem;
+  }
+  .si-card .si-sep-wrap {
+    margin-block: 0.5rem;
+  }
+  .si-card form {
+    gap: 0.5rem;
+  }
+}
+/* The app row needs height: on short screens it stays out of the way */
+@media (max-height: 819px) {
+  .si-hero-apps {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .si-gradient-word,
+  .si-orb,
+  .si-avatar-person,
+  .si-logo[data-state] .si-avatar-badge,
+  .si-logo,
+  .si-logo[data-state],
+  .si-frame,
+  .si-rise > * {
+    animation: none;
+  }
+  .si-logo,
+  .si-card button[type='submit'],
+  .si-card button[type='submit']::after {
+    transition: none;
+  }
+  .si-beam-pulse {
+    display: none;
+  }
+  .si-star,
+  .si-beam-core,
+  .si-planet,
+  .si-badge::before,
+  .si-new-ping,
+  .si-hero-gradient {
+    animation: none;
+  }
+}

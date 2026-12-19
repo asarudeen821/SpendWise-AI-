@@ -1,0 +1,52 @@
+{
+  "info": { "name": "SpendWise API encryption", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json" },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:4000" },
+    { "key": "accessToken", "value": "" },
+    { "key": "sessionId", "value": "" },
+    { "key": "encrypted", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Keys and policy (public)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/security/keys" }
+    },
+    {
+      "name": "2. Start an encryption session",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.collectionVariables.set('sessionId', pm.response.json().sessionId);"] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/security/session",
+        "body": { "mode": "raw", "raw": "{ \"clientPublicKey\": \"BEffapQ9JNxNSc2fftny6ZHU/YSI58WLf5cc1aF43W0y5D76ZwCVqTPLXw2eWR2sDWAakAZWDycxGZwHcjjAOxs=\" }" }
+      }
+    },
+    {
+      "name": "3. Encrypt a value (utility API)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.collectionVariables.set('encrypted', pm.response.json().res);"] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/security/encrypt",
+        "body": { "mode": "raw", "raw": "{ \"sessionId\": \"{{sessionId}}\", \"data\": { \"hello\": \"world\" } }" }
+      }
+    },
+    {
+      "name": "4. Decrypt it (utility API)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/security/decrypt",
+        "body": { "mode": "raw", "raw": "{ \"sessionId\": \"{{sessionId}}\", \"req\": \"{{encrypted}}\" }" }
+      }
+    },
+    {
+      "name": "5. End the session",
+      "request": {
+        "method": "DELETE",
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "url": "{{baseUrl}}/api/security/session/{{sessionId}}"
+      }
+    }
+  ]
+}
