@@ -30,7 +30,7 @@ export default function SignIn() {
           className="font-heading text-2xl font-semibold leading-tight tracking-tight"
         />
         <FadeUp delay={0.5}>
-          <p className="mt-1.5 text-sm text-muted-foreground">Sign in with your work account.</p>
+          <p className="mt-1.5 text-sm text-muted-foreground">Sign in with your company or personal email.</p>
         </FadeUp>
       </div>
 

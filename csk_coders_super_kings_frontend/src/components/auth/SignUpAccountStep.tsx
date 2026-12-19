@@ -1,13 +1,11 @@
 import { useEffect, useRef, type FormEvent } from 'react';
 import { useWatch } from 'react-hook-form';
 import { Link } from 'react-router-dom';
-import { TriangleAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { loginWithEmailPath } from '@/lib/paths';
-import { cn } from '@/lib/utils';
 import { isPersonalEmail, type SignUpForm } from '@/lib/validation/signUp';
 import { BlurInText } from './SignInMotion';
 import { SsoButtons } from './SsoButtons';
@@ -75,7 +73,7 @@ export function SignUpAccountStep({
 
       <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground">
         <Separator className="flex-1" />
-        <span>or use your work email</span>
+        <span>or use your email</span>
         <Separator className="flex-1" />
       </div>
 
@@ -98,13 +96,13 @@ export function SignUpAccountStep({
         </div>
 
         <div className="grid gap-2">
-          <Label htmlFor="email">Work email</Label>
+          <Label htmlFor="email">Email address</Label>
           <Input
             id="email"
             type="email"
             inputMode="email"
             autoComplete="email"
-            placeholder="name@company.com"
+            placeholder="you@gmail.com or name@company.com"
             aria-invalid={emailInvalid ? true : undefined}
             aria-describedby={emailInvalid ? 'email-error email-hint' : 'email-hint'}
             {...register('email', {
@@ -132,15 +130,11 @@ export function SignUpAccountStep({
           <p
             id="email-hint"
             aria-live="polite"
-            className={cn(
-              'flex gap-1.5 text-xs',
-              personal ? 'font-medium text-warning' : 'text-muted-foreground',
-            )}
+            className="flex gap-1.5 text-xs text-muted-foreground"
           >
-            {personal && <TriangleAlert className="mt-px size-3.5 shrink-0" aria-hidden="true" />}
             {personal
-              ? 'Use your work email so teammates can find your company.'
-              : 'Use your company email so teammates can find your company.'}
+              ? 'Personal emails like Gmail are supported. You can invite teammates later.'
+              : 'Company or personal emails (including Gmail) are both supported.'}
           </p>
         </div>
 

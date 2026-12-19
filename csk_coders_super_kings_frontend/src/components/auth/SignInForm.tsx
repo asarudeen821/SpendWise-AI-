@@ -54,13 +54,13 @@ export function SignInForm() {
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate aria-busy={isPending} className="grid gap-4">
       <div className="grid gap-2">
-        <Label htmlFor="email">Work email</Label>
+        <Label htmlFor="email">Email address</Label>
         <Input
           id="email"
           type="email"
           inputMode="email"
           autoComplete="username"
-          placeholder="name@company.com"
+          placeholder="you@gmail.com or name@company.com"
           aria-invalid={errors.email ? true : undefined}
           aria-describedby={errors.email ? 'email-error' : undefined}
           {...register('email', { onChange: clearError })}

@@ -17,7 +17,7 @@ const card = () => screen.getByRole('heading', { level: 1 }).closest('.si-card')
 
 async function toStepTwo(user: ReturnType<typeof userEvent.setup>, email = 'rekha@acme.in') {
   await user.type(screen.getByLabelText('Your full name'), 'Rekha Arora');
-  await user.type(screen.getByLabelText('Work email'), email);
+  await user.type(screen.getByLabelText('Email address'), email);
   await user.click(screen.getByRole('button', { name: 'Continue' }));
   await screen.findByRole('heading', { name: 'Add your company' });
 }

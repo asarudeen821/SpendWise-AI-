@@ -38,8 +38,8 @@ const fieldsSchema = z.object({
   email: z
     .string()
     .trim()
-    .min(1, 'Enter your work email')
-    .pipe(z.email('Enter a valid work email')),
+    .min(1, 'Enter your email address')
+    .pipe(z.email('Enter a valid email address')),
   // Step 2
   companyName: z
     .string()

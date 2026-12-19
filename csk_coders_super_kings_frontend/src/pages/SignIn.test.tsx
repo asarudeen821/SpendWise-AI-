@@ -55,7 +55,7 @@ describe('Sign in page design', () => {
     const { user, container, router } = await openSignIn();
     const avatar = container.querySelector('.si-logo')!;
     expect(avatar).toHaveAttribute('data-state', 'idle');
-    await user.type(screen.getByLabelText('Work email'), 'dev@consultant.app');
+    await user.type(screen.getByLabelText('Email address'), 'dev@consultant.app');
     await user.type(screen.getByLabelText('Password'), 'wrong{Enter}');
     await waitFor(() => expect(avatar).toHaveAttribute('data-state', 'denied'));
     await waitFor(() => expect(avatar).toHaveAttribute('data-state', 'idle'));
@@ -70,7 +70,7 @@ describe('Sign in page design', () => {
     fireEvent.keyUp(password, { key: 'a', modifierCapsLock: false });
     await waitFor(() => expect(screen.queryAllByText('Caps Lock is on')).toHaveLength(0));
     // Typing in the email box never shows it
-    fireEvent.keyDown(screen.getByLabelText('Work email'), { key: 'A', modifierCapsLock: true });
+    fireEvent.keyDown(screen.getByLabelText('Email address'), { key: 'A', modifierCapsLock: true });
     expect(screen.queryAllByText('Caps Lock is on')).toHaveLength(0);
   });
 
