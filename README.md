@@ -18,9 +18,10 @@ Import this GitHub repository into **two** Vercel projects:
   - `MONGODB_URI=mongodb+srv://...` (MongoDB Atlas connection string)
   - `JWT_SECRET=<random 32+ chars>`
   - `TOKEN_ENC_KEY=<64 hex chars>`
-  - `WEB_ORIGIN=https://<your-frontend-project>.vercel.app`
+  - `WEB_ORIGIN=https://<your-frontend-project>.vercel.app` (supports comma-separated origins; trailing slashes are ignored)
   - `API_BASE_URL=https://<your-backend-project>.vercel.app`
   - `COOKIE_SECURE=true`
+  - `COOKIE_SAMESITE=none` (required when frontend and backend are on separate `*.vercel.app` domains so refresh cookies persist on page reload)
   - `TRUST_PROXY=1`
   - Optional: `GEMINI_API_KEY`, `GROQ_API_KEY`, `SMTP_URL` / `SMTP_HOST`, `GOOGLE_CLIENT_ID`, `MICROSOFT_CLIENT_ID`
 - After deploying, run once locally against Atlas to sync indexes:
