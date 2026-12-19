@@ -14,6 +14,9 @@ const schema = z.object({
   // The refresh cookie is Secure unless this is "false". Only for local development on a plain-http
   // host that browsers don't treat as secure (anything but localhost); refused in production.
   COOKIE_SECURE: z.enum(['true', 'false']).default('true'),
+  // SameSite policy for the refresh cookie. Keep "strict" for same-origin; use "none" (with COOKIE_SECURE=true)
+  // when frontend and backend are deployed on different domains (e.g. separate *.vercel.app projects).
+  COOKIE_SAMESITE: z.preprocess(emptyToUndefined, z.enum(['strict', 'lax', 'none']).default('strict')),
   // Number of reverse proxies in front of the API (Nginx = 1). 0 = none (default, local development).
   // Needed behind a proxy so req.ip, the rate limits and the audit IPs use the real client address.
   TRUST_PROXY: z.preprocess(emptyToUndefined, z.coerce.number().int().min(0).max(5).default(0)),

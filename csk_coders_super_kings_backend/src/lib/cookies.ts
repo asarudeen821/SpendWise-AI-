@@ -7,8 +7,15 @@ export const REFRESH_COOKIE = 'sw_refresh';
 // Secure by default. COOKIE_SECURE=false is a local-development escape hatch (see config/env.ts).
 const secure = () => env.COOKIE_SECURE !== 'false';
 
-// Only sent to /api/auth/*, never readable by page scripts, never sent cross-site.
-const base = () => ({ httpOnly: true, secure: secure(), sameSite: 'strict' as const, path: '/api/auth' });
+// Only sent to /api/auth/* and never readable by page scripts.
+// When COOKIE_SAMESITE=none (cross-origin deploys like separate *.vercel.app apps), browsers require Secure=true.
+const sameSite = () => env.COOKIE_SAMESITE;
+const base = () => ({
+  httpOnly: true,
+  secure: sameSite() === 'none' ? true : secure(),
+  sameSite: sameSite(),
+  path: '/api/auth',
+});
 
 /** remember=true -> persistent 7-day cookie; remember=false -> session cookie (gone when the browser closes). */
 export function setRefreshCookie(res: Response, token: string, remember: boolean) {

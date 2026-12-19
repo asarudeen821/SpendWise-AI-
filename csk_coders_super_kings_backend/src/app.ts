@@ -13,7 +13,15 @@ if (env.TRUST_PROXY > 0) app.set('trust proxy', env.TRUST_PROXY);
 
 app.use(requestId);
 app.use(helmet());
-app.use(cors({ origin: env.WEB_ORIGIN, credentials: true })); // credentials: the refresh cookie
+const allowedOrigins = env.WEB_ORIGIN.split(',')
+  .map((o) => o.trim().replace(/\/+$/, ''))
+  .filter(Boolean);
+app.use(
+  cors({
+    origin: allowedOrigins.length <= 1 ? (allowedOrigins[0] ?? false) : allowedOrigins,
+    credentials: true,
+  }),
+); // credentials: the refresh cookie
 app.use(express.json({ limit: '1mb' }));
 
 // One line per request. Never logs headers, bodies or query strings (no secrets in logs).
