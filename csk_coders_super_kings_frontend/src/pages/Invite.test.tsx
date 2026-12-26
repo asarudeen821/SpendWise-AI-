@@ -53,7 +53,7 @@ describe('Invite page', () => {
       expect(screen.getByLabelText('Password')).toBeInTheDocument();
       expect(screen.getByRole('link', { name: 'Sign up with Google' })).toHaveAttribute(
         'href',
-        '/api/auth/sso/google?next=%2Finvite%2Fnew-user-valid-000001',
+        '/api/auth/oauth/google/signin?next=%2Finvite%2Fnew-user-valid-000001',
       );
       expect(screen.getByRole('link', { name: 'Sign up with Microsoft' })).toBeInTheDocument();
       expect(screen.getByRole('button', { name: 'Join Acme Corp' })).toBeInTheDocument();

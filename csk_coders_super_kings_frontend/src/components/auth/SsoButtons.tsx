@@ -37,7 +37,7 @@ export function SsoButtons({
     if (!env.enableMsw) return;
     event.preventDefault();
     toast.info(
-      `${name} ${intent === 'signup' ? 'sign-up' : 'sign-in'} needs the real backend. Use your work email for now.`,
+      `${name} ${intent === 'signup' ? 'sign-up' : 'sign-in'} needs the real backend. Use your email address for now.`,
     );
   };
 

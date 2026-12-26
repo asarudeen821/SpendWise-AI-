@@ -34,8 +34,10 @@ const providerOf = (req: Request): oauth.Provider => {
   return p;
 };
 
+const primaryWebOrigin = () => env.WEB_ORIGIN.split(',')[0]!.trim().replace(/\/+$/, '');
+
 const webUrl = (path: string, error?: string) => {
-  const url = new URL(path, env.WEB_ORIGIN);
+  const url = new URL(path, primaryWebOrigin());
   if (error) url.searchParams.set('error', error);
   return url.toString();
 };
@@ -106,13 +108,13 @@ export const oauthCallback = async (req: Request, res: Response) => {
         summary: `${r.user.email} linked a ${PROVIDER_NAME[provider]} account`,
         meta: { provider },
       });
-      const url = new URL('/settings/profile', env.WEB_ORIGIN);
+      const url = new URL('/settings/profile', primaryWebOrigin());
       url.searchParams.set('linked', provider);
       return res.redirect(302, url.toString());
     }
 
     if (r.kind === 'challenge') {
-      const url = new URL('/login/2fa', env.WEB_ORIGIN);
+      const url = new URL('/verify', primaryWebOrigin());
       url.searchParams.set('challenge', r.challengeId);
       return res.redirect(302, url.toString());
     }

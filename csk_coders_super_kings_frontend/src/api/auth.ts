@@ -1,4 +1,5 @@
 import type { CountryCode, CurrencyCode } from '@/lib/companyOptions';
+import { env } from '@/lib/env';
 import { api } from './api';
 import { normalizeSession } from './normalize';
 import type { Avatar } from './profile';
@@ -156,6 +157,7 @@ export const resetPassword = (body: { token: string; password: string }) =>
 
 /** SSO is a full-page redirect handled by the server. */
 export const ssoStartUrl = (provider: 'google' | 'microsoft', next: string | null) => {
+  const base = env.apiBase.replace(/\/+$/, '');
   const query = next ? `?${new URLSearchParams({ next }).toString()}` : '';
-  return `/api/auth/sso/${provider}${query}`;
+  return `${base}/auth/oauth/${provider}/signin${query}`;
 };
