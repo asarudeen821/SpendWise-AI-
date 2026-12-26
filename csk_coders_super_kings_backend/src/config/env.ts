@@ -69,3 +69,6 @@ const schema = z.object({
 });
 
 export const env = schema.parse(process.env);
+
+/** First origin from WEB_ORIGIN (which may be a comma-separated list for CORS), with trailing slashes trimmed. */
+export const primaryWebOrigin = () => env.WEB_ORIGIN.split(',')[0]!.trim().replace(/\/+$/, '');

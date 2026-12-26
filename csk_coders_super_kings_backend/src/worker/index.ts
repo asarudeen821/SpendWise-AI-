@@ -7,6 +7,7 @@ import { syncAllCompanies } from '../services/integrations.service';
 import { discoverApps } from './jobs/discoverApps';
 import { refreshUsage } from './jobs/refreshUsage';
 import { renewalReminders } from './jobs/renewalReminders';
+import { runContractReminders } from '../jobs/contractReminders';
 import { purgeNotifications } from './jobs/purgeNotifications';
 import { runExecutionTasks } from './jobs/executionRunner';
 import { purgeExtractJobs } from './jobs/purgeExtractJobs';
@@ -22,6 +23,7 @@ const jobs = [
   { name: 'discoverApps', schedule: '5 * * * *', run: () => discoverApps() },
   { name: 'refreshUsage', schedule: '15 1 * * *', run: () => refreshUsage() },
   { name: 'renewalReminders', schedule: '0 8 * * *', run: () => renewalReminders() },
+  { name: 'contractReminders', schedule: '5 8 * * *', run: () => runContractReminders() },
   { name: 'syncIntegrations', schedule: '0 */6 * * *', run: () => syncAllCompanies() },
   { name: 'execution-runner', schedule: '*/5 * * * *', run: () => runExecutionTasks() },
   { name: 'snapshot-metrics', schedule: '30 1 * * *', run: () => snapshotMetrics() },

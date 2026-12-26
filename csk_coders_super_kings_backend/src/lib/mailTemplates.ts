@@ -82,6 +82,19 @@ export function renewalReminderMail(to: string, company: string, title: string, 
   };
 }
 
+/** A contract's notice deadline is coming up. */
+export function contractReminderMail(to: string, company: string, title: string, body: string, link: string): Mail {
+  return {
+    to,
+    subject: `${company}: ${title}`,
+    text: `${title}\n\n${body}\n\nReview in SpendWise: ${link}\n`,
+    html: layout(
+      title,
+      `<p>${esc(body)}</p><p style="margin:20px 0"><a href="${esc(link)}" style="background:#4338ca;color:#fff;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:700;display:inline-block">Review contract</a></p>`,
+    ),
+  };
+}
+
 /** Sent after "sign out on all devices": when, which device asked, and a way back in if it wasn't them. */
 export function signedOutEverywhereMail(to: string, name: string, when: string, device: string, resetLink: string): Mail {
   return {

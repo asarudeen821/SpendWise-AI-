@@ -1,5 +1,5 @@
 import type { Request, Response } from 'express';
-import { env } from '../config/env';
+import { primaryWebOrigin } from '../config/env';
 import { verifyAccessToken } from '../lib/auth';
 import { REFRESH_COOKIE, clearRefreshCookie, readCookie, setRefreshCookie } from '../lib/cookies';
 import { logger } from '../lib/logger';
@@ -106,7 +106,7 @@ export const logoutAll = async (req: Request, res: Response) => {
   const out = await service.logoutAll(req.user.id);
   clearRefreshCookie(res);
   void sendMail(
-    signedOutEverywhereMail(req.user.email, out.user?.name ?? 'there', whenText(new Date()), asking?.deviceLabel ?? 'Unknown device', `${env.WEB_ORIGIN}/forgot-password`),
+    signedOutEverywhereMail(req.user.email, out.user?.name ?? 'there', whenText(new Date()), asking?.deviceLabel ?? 'Unknown device', `${primaryWebOrigin()}/forgot-password`),
   ).catch((err: Error) => logger.error({ err: err.message }, 'signed out everywhere mail failed'));
   await recordAuth(req, req.user, req.user.sessionId, out.auditMerchantId, [
     { action: 'auth.sign_out_all', summary: `${req.user.email} signed out on all devices`, meta: { sessionsEnded: out.ended } },

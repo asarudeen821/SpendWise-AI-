@@ -1,5 +1,5 @@
 import crypto from 'crypto';
-import { env } from '../config/env';
+import { primaryWebOrigin } from '../config/env';
 import { conflict, notFound } from '../lib/errors';
 import { runEngine } from './recommendationEngine';
 import { formatInr } from '../lib/money';
@@ -320,7 +320,7 @@ export async function createInvites(db: TenantDb, actor: { id: string; name: str
       subject: `${actor.name} invited you to ${merchant.name} on SpendWise`,
       text:
         `${actor.name} invited you to join ${merchant.name} as ${role.toLowerCase().replace('_', ' ')}.\n\n` +
-        `Accept the invite: ${env.WEB_ORIGIN}/invite/${token}\n\nThis link works for 7 days.`,
+        `Accept the invite: ${primaryWebOrigin()}/invite/${token}\n\nThis link works for 7 days.`,
     });
     results.push({ email, role, status: existing ? 'RESENT' : 'INVITED', inviteId: invite.id });
   }

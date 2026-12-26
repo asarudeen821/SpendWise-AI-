@@ -1,9 +1,13 @@
+import { primaryWebOrigin } from '../config/env';
 import { notFound, unprocessable, validation } from '../lib/errors';
+import { logger } from '../lib/logger';
+import { sendMail } from '../lib/mailer';
+import { contractReminderMail } from '../lib/mailTemplates';
 import { notify } from '../lib/notify';
 import { moneyOut } from '../lib/money';
 import { signedFileUrl } from '../lib/signedUrl';
 import type { TenantDb } from '../lib/tenant';
-import { App, Contract, ContractFile, ContractReminder, Membership, Vendor } from '../models';
+import { App, Contract, ContractFile, ContractReminder, Membership, Merchant, User, Vendor } from '../models';
 import type { ContractFilter, CreateContractInput, ListContractsQuery, UpdateContractInput } from '../validators/contracts';
 
 const DAY = 24 * 3600 * 1000;
@@ -315,11 +319,15 @@ async function reminderRecipients(db: TenantDb, appOwnerId: string | null) {
   })
     .select('userId')
     .lean();
-  return [...rows.map((r) => r.userId), ...(appOwnerId ? [appOwnerId] : [])];
+  return [...new Set([...rows.map((r) => r.userId), ...(appOwnerId ? [appOwnerId] : [])])];
 }
 
 export async function sendDueReminders(db: TenantDb, today = todayIst()) {
   const due = await db.find(ContractReminder, { remindOn: { $lte: today }, sentAt: null });
+  if (due.length === 0) return { due: 0, sent: 0 };
+  const merchant = await Merchant.findById(db.merchantId).select('name slug').lean();
+  const companyName = merchant?.name ?? 'SpendWise AI';
+  const basePath = merchant?.slug ? `${primaryWebOrigin()}/m/${merchant.slug}` : primaryWebOrigin();
   let sent = 0;
   for (const r of due) {
     const raw = await db.findById(Contract, r.contractId);
@@ -329,13 +337,21 @@ export async function sendDueReminders(db: TenantDb, today = todayIst()) {
       if (out.daysToNotice >= 0) {
         const name = out.appName ?? out.reference ?? out.vendorName;
         const when = out.daysToNotice === 0 ? 'today' : out.daysToNotice === 1 ? 'tomorrow' : `in ${out.daysToNotice} days`;
-        await notify(
-          await reminderRecipients(db, c.app?.ownerUserId ?? null),
-          'contract.notice',
-          `Last day to change ${name} is ${when}`,
-          `${name} (${out.vendorName}) ${out.autoRenew ? 'renews on its own' : 'ends'} on ${out.endDate}. Decide before ${out.noticeDate}.`,
-          `/contracts?contract=${c.id}`,
-        );
+        const to = await reminderRecipients(db, c.app?.ownerUserId ?? null);
+        const title = `Last day to change ${name} is ${when}`;
+        const body = `${name} (${out.vendorName}) ${out.autoRenew ? 'renews on its own' : 'ends'} on ${out.endDate}. Decide before ${out.noticeDate}.`;
+        await notify(to, 'contract.notice', title, body, `/contracts?contract=${c.id}`);
+        if (to.length > 0) {
+          const users = await User.find({ _id: { $in: to } }).select('email').lean();
+          const link = `${basePath}/contracts?contract=${c.id}`;
+          for (const u of users) {
+            try {
+              await sendMail(contractReminderMail(u.email, companyName, title, body, link));
+            } catch (err) {
+              logger.error({ merchantId: db.merchantId, contractId: c.id, to: u.email, err: (err as Error).message }, 'contract reminder mail failed');
+            }
+          }
+        }
         sent += 1;
       }
     }

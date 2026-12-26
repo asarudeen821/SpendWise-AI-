@@ -1,4 +1,4 @@
-import { env } from '../../config/env';
+import { primaryWebOrigin } from '../../config/env';
 import { logger } from '../../lib/logger';
 import { sendMail } from '../../lib/mailer';
 import { renewalReminderMail } from '../../lib/mailTemplates';
@@ -52,7 +52,7 @@ export async function remindCompany(db: TenantDb, company: { name: string; slug:
 
     if (to.length > 0) {
       const users = await User.find({ _id: { $in: to } }).select('email');
-      const link = `${env.WEB_ORIGIN}/m/${company.slug}/renewals?app=${item.id}`;
+      const link = `${primaryWebOrigin()}/m/${company.slug}/renewals?app=${item.id}`;
       const ics = { filename: icsFileName(item.app), text: icsFor([item], company.slug) };
       for (const u of users) {
         await sendMail(renewalReminderMail(u.email, company.name, title, body, link, ics));

@@ -1,5 +1,5 @@
 import crypto from 'crypto';
-import { env } from '../config/env';
+import { primaryWebOrigin } from '../config/env';
 import { writeAudit } from '../lib/audit';
 import { AppError, forbidden, notFound, unprocessable, validation } from '../lib/errors';
 import { logger } from '../lib/logger';
@@ -244,7 +244,7 @@ export async function resendInvite(db: TenantDb, actor: Actor, id: string) {
     subject: `${actor.name} invited you to ${merchant.name} on SpendWise`,
     text:
       `${actor.name} invited you to join ${merchant.name} as ${roleWord(invite.role)}.\n\n` +
-      `Accept the invite: ${env.WEB_ORIGIN}/invite/${token}\n\nThis link works for 7 days.`,
+      `Accept the invite: ${primaryWebOrigin()}/invite/${token}\n\nThis link works for 7 days.`,
   });
   return { invite: serializePendingInvite(invite), fromExpiry };
 }

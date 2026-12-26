@@ -1,5 +1,5 @@
 import crypto from 'crypto';
-import { env } from '../config/env';
+import { primaryWebOrigin } from '../config/env';
 import { hashPassword, sha256 } from '../lib/auth';
 import { writeAudit } from '../lib/audit';
 import { AppError, validation } from '../lib/errors';
@@ -31,7 +31,7 @@ export async function requestReset(email: string): Promise<void> {
   });
 
   void sendMail(
-    passwordResetMail(user.email, user.name, `${env.WEB_ORIGIN}/forgot-password?token=${token}`, RESET_TTL_MINUTES),
+    passwordResetMail(user.email, user.name, `${primaryWebOrigin()}/forgot-password?token=${token}`, RESET_TTL_MINUTES),
   ).catch((err: Error) => logger.error({ err: err.message }, 'password reset mail failed'));
 }
 
