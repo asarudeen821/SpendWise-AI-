@@ -55,7 +55,10 @@ export const oauthStart = async (req: Request, res: Response) => {
 /** GET /api/auth/oauth/:provider/signin -> 302 to the provider (sign in with a linked account). */
 export const oauthSignin = async (req: Request, res: Response) => {
   const started = await oauth.startOAuth(providerOf(req), { mode: 'signin' });
-  if (!started) throw notConfigured();
+  if (!started) {
+    res.redirect(302, webUrl('/login', 'provider_not_configured'));
+    return;
+  }
   setOAuthCookie(res, started.cookie);
   res.redirect(302, started.url);
 };

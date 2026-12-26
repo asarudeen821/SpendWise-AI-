@@ -1,4 +1,4 @@
-import { useLocation } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import { AuthScene } from '@/components/auth/AuthScene';
 import { SIGN_IN_BRAND } from '@/components/auth/brandContent';
 import { FormError } from '@/components/auth/FormError';
@@ -9,11 +9,24 @@ import { Separator } from '@/components/ui/separator';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { paths, type LoginLocationState } from '@/lib/paths';
 
+const OAUTH_ERRORS: Record<string, string> = {
+  provider_not_configured:
+    'Google/Microsoft sign-in is not configured on this server yet. Please sign in with your email and password below.',
+  no_account:
+    'No SpendWise AI account is linked to that Google or Microsoft account yet. Sign up first, or sign in with your email and password.',
+  oauth_denied: 'Sign-in was cancelled. Please try again or use your email and password.',
+  invalid_state: 'Your sign-in session expired. Please try again.',
+  oauth_failed: "We couldn't complete sign-in with that provider. Please try again or use your email and password.",
+};
+
 /** /login: cinematic hero on the left, the sign-in card on the right; one column on mobile. */
 export default function SignIn() {
   useDocumentTitle('Sign in');
   // Set by the 2-step check when its challenge expired
   const notice = (useLocation().state as LoginLocationState | null)?.notice;
+  const [searchParams] = useSearchParams();
+  const oauthError = searchParams.get('error');
+  const oauthMessage = oauthError ? (OAUTH_ERRORS[oauthError] ?? OAUTH_ERRORS.oauth_failed) : null;
 
   return (
     <AuthScene
@@ -37,6 +50,12 @@ export default function SignIn() {
       {notice === 'expired' && (
         <FormError tone="warning" className="mt-4">
           Your sign-in took too long. Please start again.
+        </FormError>
+      )}
+
+      {oauthMessage && (
+        <FormError tone="warning" className="mt-4">
+          {oauthMessage}
         </FormError>
       )}
 

@@ -128,7 +128,7 @@ describe('signing in with a linked account', () => {
     await User.updateOne({ _id: user.id }, { $set: { twoFactorOn: true } });
     const twoStep = await browse('/api/auth/oauth/microsoft/signin', microsoft, { sub: sub('signin-1') });
     const to = new URL(twoStep.headers.location);
-    expect(to.pathname).toBe('/login/2fa');
+    expect(to.pathname).toBe('/verify');
     expect(to.searchParams.get('challenge')).toMatch(/^[0-9a-f-]{36}$/);
     expect(refreshCookie(twoStep)).toBe('');
   });
